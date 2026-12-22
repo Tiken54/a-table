@@ -1,0 +1,260 @@
+'use strict'
+// Moteur : recettes, dates, enregistrement, planification, courses. Aucun affichage ici.
+
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/’/g,"'")
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-')
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)
+
+/* ---------- Ingrédients ---------- */
+const FL=/^(ail\b|oignon|echalote|citron(?! confit)|orange|pomme|poire|poivron|carotte|champignon|courgette|tomate(?!s concass| sech)|persil|menthe|basilic|coriandre|aneth|estragon|ciboulette|sauge|romarin|thym|brocoli|epinards|fenouil|poireau|navet|aubergine|concombre|salade|chou(?!croute)|haricots verts|patate|potimarron|courge|gingembre|avocat|panais|blette|celeri|oseille|endive|radis|roquette|asperge|ananas|papaye|banane|raisin frais|pousse|piment$|betterave)/
+const VIANDE=/poulet|dinde|canard|porc\b|boeuf|agneau|\bveau|lapin|jambon|lardon|bacon|sauciss|boudin|andouill|chair a/
+const POISSON=/saumon|cabillaud|truite|lieu$|maquereau|sardine|hareng|sole$|dorade|crevette|calamar|\bmoule|crabe|anchois/
+const FRAIS=/^(creme|lait$|beurre$|oeuf|yaourt|feta|emmental|parmesan|comte|cheddar|mozzarella|ricotta|gorgonzola|halloumi|paneer|reblochon|beaufort|tome|mont d|bleu|fromage|pate (brisee|feuilletee|a pizza)|gnocchi|ravioles|crepe|galette de sarrasin|tofu|choucroute|feuille de brick)/
+const PAIN=/^(pain|baguette|tortilla)/
+const ALCOOL=/^(vin (blanc|rouge)|biere|cidre brut|xeres)/
+const RAYONS=['Fruits et légumes','Viandes et poissons','Frais','Boulangerie','Épicerie','Boissons','Autres']
+function rayon(n){n=norm(n)
+return FL.test(n)?RAYONS[0]:(VIANDE.test(n)||POISSON.test(n))&&!/bouillon|thon/.test(n)?RAYONS[1]:FRAIS.test(n)?RAYONS[2]:PAIN.test(n)?RAYONS[3]:ALCOOL.test(n)?RAYONS[5]:RAYONS[4]}
+const BASIQUES=['Huile d’olive','Huile neutre','Vinaigre','Moutarde','Farine','Sucre','Paprika','Cumin','Curry','Herbes de Provence','Laurier (feuille)','Poivre en grains']
+// Conditionnements courants, pour annoncer des paquets plutôt que des grammes.
+const PAQUETS={'Pâtes':500,'Riz':1000,'Riz basmati':1000,'Riz à risotto':500,'Semoule':500,'Boulgour':500,'Quinoa':400,'Farine':1000,'Sucre':1000,'Beurre':250,'Crème':200,'Lait':1000,'Lait de coco':400,'Tomates concassées':400,'Pois chiches cuits':265,'Haricots rouges cuits':250,'Haricots blancs cuits':250,'Haricots noirs cuits':250,'Lentilles cuites':265,'Lentilles vertes':500,'Lentilles corail':500,'Lardons':200,'Emmental':200,'Parmesan':200,'Feta':200,'Mozzarella':125,'Ricotta':250,'Yaourt nature':125,'Fromage frais':150,'Champignon':250,'Chapelure':400,'Pesto':190,'Gnocchis à poêler':350,'Polenta instantanée':500,'Raisin sec':250,'Olives':200,'Câpres':100,'Moutarde':370,'Miel':250,'Épinards':300,'Tomate cerise':250,'Nouilles de riz':400,'Vermicelles de riz':250,'Nouilles de blé':250,'Tofu ferme':200,'Petits pois':450,'Haricots verts':450,'Maïs':285,'Thon au naturel':140,'Vin blanc sec':750,'Bière blonde':330,'Cidre brut':750,'Huile d’olive':1000,'Huile neutre':1000,'Sauce soja':150,'Cheddar':200,'Feuilles de lasagne':500}
+// Mois où le produit est de saison en France métropolitaine (1 = janvier).
+const SAISON={'Aubergine':[6,7,8,9],'Courgette':[5,6,7,8,9],'Tomate':[6,7,8,9],'Tomate cerise':[6,7,8,9],'Poivron':[6,7,8,9],'Concombre':[5,6,7,8,9],'Fenouil':[6,7,8,9,10,11],'Brocoli':[6,7,8,9,10,11],'Chou-fleur':[1,2,3,4,9,10,11,12],'Poireau':[1,2,3,4,9,10,11,12],'Navet':[1,2,3,4,5,6,10,11,12],'Potimarron':[9,10,11,12],'Courge butternut':[1,2,9,10,11,12],'Chou vert':[1,2,3,10,11,12],'Chou vert (feuille)':[1,2,3,10,11,12],'Chou blanc':[1,2,3,10,11,12],'Chou rouge':[1,2,3,10,11,12],'Panais':[1,2,3,10,11,12],'Céleri-rave':[1,2,3,9,10,11,12],'Céleri branche':[6,7,8,9,10,11],'Endive':[1,2,3,4,10,11,12],'Épinards':[3,4,5,6,9,10,11],'Blette':[4,5,6,7,8,9,10,11],'Asperge verte':[4,5,6],'Haricots verts':[6,7,8,9,10],'Patate douce':[1,2,3,10,11,12],'Pomme':[1,2,3,4,8,9,10,11,12],'Poire':[1,2,8,9,10,11,12],'Orange':[1,2,3,4,11,12],'Radis':[3,4,5,6,7,8,9],'Oseille':[3,4,5,6,7,8],'Raisin frais':[8,9,10],'Betterave cuite':[1,2,3,9,10,11,12],'Roquette':[4,5,6,7,8,9,10]}
+// Durées indicatives au frais, en jours, pour proposer une date en rangeant les courses.
+function garde(n){const k=norm(n)
+if(/hache|crevette|\bmoule|calamar|crabe/.test(k))return 2
+if(POISSON.test(k)&&!/fume/.test(k))return 2
+if(/jambon|lardon|bacon|fume|sauciss/.test(k))return 5
+if(VIANDE.test(k))return 3
+if(/^(persil|menthe|basilic|coriandre|aneth|estragon|ciboulette|roquette|epinards|salade|pousse|champignon|oseille)/.test(k))return 5
+if(/^(oignon|ail|echalote|pomme de terre|courge|potimarron|patate)/.test(k))return 30
+if(/^(citron|orange|pomme|carotte|chou|celeri|navet|panais|betterave)/.test(k))return 14
+if(FL.test(k))return 7
+if(/^(oeuf|parmesan|beurre|comte|emmental|cheddar)/.test(k))return 21
+if(FRAIS.test(k))return 8
+if(PAIN.test(k))return 3
+return null}
+
+/* ---------- Catalogue ---------- */
+const R=new Map(),ING=new Map() // recettes par identifiant ; ingrédients par clé
+const cle=(n,u)=>n+'~'+u
+function parseLigne(line,id){const[name,time,items,steps,ref]=line.split('|')
+return {id,name,time:+time,ref:ref===undefined||ref===''?null:+ref,steps:steps.split('/'),items:items.split(',').map(s=>{const[,q,u,n]=s.match(/^(\d+)(g|ml)? (.+)$/);return {q:+q,u:u||'pièce',n,key:cle(n,u||'pièce')}})}}
+const CAT={volaille:'Volaille',boeuf:'Viande rouge',porc:'Porc',poisson:'Poisson',vege:'Végétarien'}
+const GROUPES={'Gluten (blé, orge, seigle)':/^(pates|pate (brisee|feuilletee|a pizza)|pain|baguette|farine$|semoule|boulgour|chapelure|tortilla de ble|crepe|feuille de brick|feuilles de lasagne|macaroni|nouilles de ble|nouilles soba|gnocchis|crozet|orge|biere|sauce soja|ravioles)/,
+'Lait et fromages':/^(creme|lait$|beurre$|yaourt|feta|emmental|parmesan|comte|cheddar|mozzarella|ricotta|gorgonzola|halloumi|paneer|reblochon|beaufort|tome|mont d|bleu|fromage|ravioles|pesto|crepe|crozet)/,
+'Œufs':/^(oeuf|mayonnaise|crepe|pates|gnocchis|crozet|ravioles)/,'Fruits à coque':/noisette|amande|noix|\bpignon|pesto/,'Arachide':/cacahuete/,'Soja':/tofu|soja|miso|gochujang/,'Sésame':/sesame|tahini/,'Moutarde':/^moutarde|mayonnaise/,'Céleri':/celeri|bouillon/,
+'Poisson':/saumon|thon|cabillaud|truite|lieu$|maquereau|sardine|hareng|sole$|dorade|anchois|nuoc/,'Fruits de mer':/crevette|calamar|\bmoule|crabe/,
+'Porc':/porc|bacon|sauciss|andouill|boudin|jambon|lardon|chair a/,'Volaille':/poulet|dinde|canard/,'Bœuf':/boeuf/,'Agneau':/agneau/,'Veau':/\bveau/,'Lapin':/lapin/,
+'Alcool':/^(vin blanc|vin rouge|biere|cidre brut|xeres)/,'Légumineuses':/feve|lentille|haricots (blancs|rouges|noirs)|flageolet|pois chiche|petits pois/,'Champignons':/champignon/,'Oignons':/oignon|echalote/,'Piment et harissa':/piment$|harissa|gochujang|cajun/}
+function enrichir(r){const nn=r.items.map(i=>norm(i.n)),st=norm(r.steps.join(' ')),nm=norm(r.name)
+r.groups=Object.keys(GROUPES).filter(g=>nn.some(n=>GROUPES[g].test(n)))
+const g=x=>r.groups.includes(x)
+r.cat=g('Poisson')&&nn.some(n=>GROUPES.Poisson.test(n)&&!/nuoc|anchois/.test(n))||g('Fruits de mer')?'poisson':g('Bœuf')||g('Agneau')||g('Veau')?'boeuf':g('Volaille')||g('Lapin')?'volaille':g('Porc')?'porc':nn.some(n=>/nuoc|anchois/.test(n))?'poisson':'vege'
+r.four=/\bfour\b|enfourn|rotir|gratiner|\d{3} ?°c/.test(st)
+r.type=/soupe|veloute|bouillon|minestrone|potage/.test(nm)?'soupe':/salade|taboule/.test(nm)?'salade':/^(pates|penne|spaghetti|gnocchi|lasagne|fusilli|crozet|tagliatelle|macaroni|linguine)/.test(nm)?'pates':'plat'
+r.search=norm(r.name+' '+r.items.map(i=>i.n).join(' '))
+const s=r.items.filter(i=>SAISON[i.n]);r.saison=s.map(i=>SAISON[i.n])
+for(const i of r.items)if(!ING.has(i.key))ING.set(i.key,{n:i.n,u:i.u,key:i.key,rayon:rayon(i.n)})
+R.set(r.id,r);return r}
+window.CATALOGUE.split('\n').forEach((l,i)=>enrichir(parseLigne(l,i)))
+const NB=R.size
+const saisonOK=(r,m)=>r.saison.length?r.saison.filter(s=>s.includes(m)).length/r.saison.length:null
+
+/* ---------- Enregistrement : une table clé -> {v,t}, fusionnable entre appareils ---------- */
+const DB_KEY='atable.v2',UI_KEY='atable.ui'
+let DB={},stockageOK=true,tx=null,onChange=()=>{}
+let ui={mode:'sombre',tab:'jour',timers:[],cook:null,range:'7',zoom:1}
+function charge(){try{DB=JSON.parse(localStorage.getItem(DB_KEY))||{};ui={...ui,...JSON.parse(localStorage.getItem(UI_KEY)||'{}')}}catch{stockageOK=false}
+const lim=Date.now()-120*864e5;for(const k in DB)if(DB[k].v===null&&DB[k].t<lim)delete DB[k]}
+function ecrire(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB));stockageOK=true}catch{stockageOK=false}}
+function saveUI(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch{}}
+const get=(k,d)=>DB[k]&&DB[k].v!==null?DB[k].v:d
+function put(k,v){if(tx&&!(k in tx))tx[k]=DB[k]?DB[k].v:null;DB[k]={v:v===undefined?null:v,t:Math.max(Date.now(),(DB[k]?.t||0)+1)}}
+const all=p=>Object.keys(DB).filter(k=>k.startsWith(p)&&DB[k].v!==null).map(k=>[k.slice(p.length),DB[k].v])
+// Exécute une modification et renvoie de quoi l'annuler.
+function act(fn){tx={};fn();const undo=tx;tx=null;ecrire();onChange();return ()=>{for(const k in undo)put(k,undo[k]);ecrire();onChange()}}
+// La modification la plus récente de chaque élément l'emporte. Renvoie [reçu, à envoyer].
+function fusionne(autre){let recu=0,envoi=0
+for(const k in autre){const a=autre[k];if(!a||typeof a.t!=='number'||!('v' in a)||k==='__proto__')continue
+if(!DB[k]||a.t>DB[k].t){DB[k]={v:a.v,t:a.t};recu++}}
+for(const k in DB)if(!autre[k]||DB[k].t>autre[k].t)envoi++
+if(recu){ecrire();chargePerso()}
+return [recu,envoi]}
+
+/* ---------- Recettes personnelles ---------- */
+const UNITES={kg:['g',1000],g:['g',1],l:['ml',1000],cl:['ml',10],dl:['ml',100],ml:['ml',1]}
+const NOMS=new Map();for(const i of ING.values())if(!NOMS.has(norm(i.n)))NOMS.set(norm(i.n),i.n)
+function lireIngredient(ligne){let s=ligne.replace(/^[\s\-•*·]+/,'').trim();if(!s)return null
+s=s.replace('½','0.5').replace('¼','0.25').replace('¾','0.75').replace(/^(une?|1\/2)\s/i,m=>/2/.test(m)?'0.5 ':'1 ')
+let m=s.match(/^([\d.,]+)\s*(?:(kg|grammes?|g|ml|cl|dl|litres?|l|c(?:uill?[eè]res?)?\.?\s*(?:à|a)\.?\s*(?:soupe|s|caf[eé]|c)|pi[eè]ces?|gousses?|tranches?|sachets?|bottes?|boîtes?|pinc[eé]es?)(?![a-zà-ÿ])\.?)?\s*(?:de |d['’])?\s*(.+)$/i)
+let q=m?parseFloat(m[1].replace(',','.')):1,u=(m&&m[2]||'').toLowerCase(),n=(m?m[3]:s).trim(),f
+if(!(q>0))q=1
+if(/^g/.test(u)&&!/gousse/.test(u))f=['g',1];else if(/^litre/.test(u))f=UNITES.l;else if(UNITES[u])f=UNITES[u]
+else if(/^c/.test(u)&&u!=='cl')f=['ml',/s(oupe)?$/.test(u)?15:5]
+else f=['pièce',1]
+if(/gousse/.test(u)&&/^ail/i.test(n))n='Ail (gousse)'
+const k=norm(n),sing=k.replace(/s\b/g,'').replace(/x\b/g,'')
+n=NOMS.get(k)||NOMS.get(sing)||[...NOMS].find(([a])=>a.replace(/s\b/g,'')===sing)?.[1]||n[0].toUpperCase()+n.slice(1)
+n=n.replace(/[~<>"]/g,'').slice(0,80)
+return {n,u:f[0],q:Math.round(q*f[1]*100)/100}}
+function recettePerso(id,d){return enrichir({id,perso:true,name:String(d.name).slice(0,120),time:+d.time||30,ref:null,steps:(d.steps||[]).map(String),items:(d.items||[]).map(i=>({q:+i.q||1,u:['g','ml','pièce'].includes(i.u)?i.u:'pièce',n:String(i.n),key:cle(String(i.n),i.u)}))})}
+function chargePerso(){for(const id of [...R.keys()])if(typeof id==='string')R.delete(id);for(const[id,d]of all('my:'))recettePerso(id,d)}
+
+/* ---------- Dates ---------- */
+const pad=n=>String(n).padStart(2,'0')
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
+const jour=s=>new Date(s+'T12:00')
+const plus=(s,n)=>{const d=jour(s);d.setDate(d.getDate()+n);return iso(d)}
+const lundi=s=>plus(s,-(jour(s).getDay()+6)%7)
+const today=()=>iso(new Date())
+const ecart=(a,b)=>Math.round((jour(b)-jour(a))/864e5)
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche']
+const fdate=(s,o={day:'numeric',month:'short'})=>jour(s).toLocaleDateString('fr-FR',o)
+
+/* ---------- Réglages ---------- */
+const CFG0={people:4,time:35,timeWe:60,slots:[1,3,5,7,9,10,11,12,13],taste:{},budget:0,veg:2,fish:2,lunch:'12:30',dinner:'19:30',basiques:BASIQUES,season:true}
+const cfg=()=>({...CFG0,...get('cfg',{})})
+const setCfg=o=>put('cfg',{...cfg(),...o})
+const exclus=c=>Object.keys(c.taste).filter(k=>c.taste[k]===-1)
+const contient=(r,t)=>r.groups.includes(t)||r.items.some(i=>i.n===t)
+const interdit=(r,c)=>exclus(c).some(t=>contient(r,t))
+const info=id=>get('r:'+id,{})
+const setInfo=(id,o)=>put('r:'+id,{...info(id),...o})
+
+/* ---------- Repas ---------- */
+// Créneau 0..13 : pair = midi, impair = soir.
+const mk=(date,soir)=>'m:'+date+':'+(soir?1:0)
+const repas=(date,soir)=>get(mk(date,soir))
+const estPlat=m=>!!m&&R.has(m.id)
+const titre=m=>estPlat(m)?R.get(m.id).name:m?.id==='rest'?'Restes'+(m.of!=null&&R.has(m.of)?' de '+R.get(m.of).name.replace(/^./,c=>c.toLowerCase()):''):m?.id==='free'?(m.note||'Pas de repas à prévoir'):'À compléter'
+function semaine(lun){const c=cfg(),out=[];for(let j=0;j<7;j++)for(const s of [0,1]){const d=plus(lun,j),m=repas(d,s);if(m||c.slots.includes(j*2+s))out.push({d,s,j,m})}return out}
+function repasEntre(a,b){const out=[];for(let d=a;d<=b;d=plus(d,1))for(const s of[0,1]){const m=repas(d,s);if(m)out.push({d,s,m})}return out}
+
+/* ---------- Prix ---------- */
+const taux=i=>get('prix:'+i.key)??window.PRIX[i.key]
+const cout=(i,q)=>(taux(i)??0)*q/(i.u==='pièce'?1:1000)
+const prix=(r,p)=>r.items.reduce((s,i)=>s+cout(i,i.q),0)*p/4
+const prixConnu=r=>r.items.every(i=>taux(i)!=null)
+const eur=(v,d=2)=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d})
+
+/* ---------- Stock ---------- */
+const stock=()=>all('stk:').map(([id,v])=>({id,...v}))
+function stockPar(){const m=new Map();for(const s of stock()){const k=cle(s.n,s.u);m.set(k,(m.get(k)||0)+s.q)}return m}
+function retire(n,u,q){for(const s of stock().filter(s=>s.n===n&&s.u===u).sort((a,b)=>(a.d||'9')<(b.d||'9')?-1:1)){if(q<=0)break
+const p=Math.min(s.q,q);q-=p;const{id,...v}=s;put('stk:'+id,s.q-p>.5||(u==='pièce'&&s.q-p>.05)?{...v,q:Math.round((s.q-p)*100)/100}:null)}}
+// Part des ingrédients déjà là (les basiques ne comptent pas) + produits à finir vite.
+function correspond(r,noms,basiques){let ok=0,n=0,urg=0;for(const i of r.items){if(basiques.includes(i.n))continue;n++;const s=noms.get(i.n);if(s!==undefined){ok++;if(s<=3)urg++}}return {ok,n,urg,part:n?ok/n:0}}
+function nomsStock(){const m=new Map(),t=today();for(const s of stock()){const j=s.d&&s.loc!=='congel'?ecart(t,s.d):99;m.set(s.n,Math.min(m.get(s.n)??99,j))}return m}
+
+/* ---------- Proposition de menus ---------- */
+const famille=r=>r.name.split(/ · |, /)[0]
+const parties=r=>{const i=r.name.search(/ · |, /);return i<0?[r.name]:[r.name.slice(0,i),r.name.slice(i).replace(/^( · |, )/,'')]}
+function tempsMax(c,j){return j>=5?c.timeWe:c.time}
+function autorisees(c,max){return [...R.values()].filter(r=>!info(r.id).hidden&&r.time<=max&&!interdit(r,c))}
+function contexte(date){const vus=new Map()
+for(const{d,m}of repasEntre(plus(date,-21),plus(date,34)))if(estPlat(m)){const e=Math.abs(ecart(d,date));vus.set(m.id,Math.min(e,vus.get(m.id)??99))}
+const fam=new Map();for(const[id,e]of vus)for(const k of parties(R.get(id)))fam.set(k,Math.min(e,fam.get(k)??99))
+return {vus,fam,noms:nomsStock(),mois:jour(date).getMonth()+1}}
+function note(r,x,c){let s=Math.random()*1.1;const i=info(r.id)
+for(const t in c.taste)if(c.taste[t]===1&&contient(r,t))s+=.7
+if(i.fav)s+=.5;if(i.stars)s+=(i.stars-3)*.35
+if(c.season){const k=saisonOK(r,x.mois);if(k!=null)s+=(k-.5)*1.1}
+if(x.vus.has(r.id))s-=5
+for(const k of parties(r)){const f=x.fam.get(k);if(f!=null&&f<=10)s-=1.8}
+const m=correspond(r,x.noms,c.basiques);s+=m.part*.8+Math.min(m.urg,2)*.9
+for(const cat of x.voisins||[])if(cat===r.cat&&cat!=='vege')s-=.8
+if(x.nbCat)s-=(x.nbCat[r.cat]||0)*.4
+if(x.frais){let n=0;for(const i of r.items)if(x.frais.has(i.key))n++;s+=Math.min(n,2)*.3}
+if(x.parRepas!=null)s-=Math.max(0,prix(r,c.people)-x.parRepas)*.45
+if(x.eco)s-=prix(r,c.people)*.22
+return s}
+// Remplit une semaine. seulementVides : ne touche pas aux plats déjà choisis.
+function proposer(lun,{seulementVides=false,eco=false}={}){const c=cfg(),t=today(),res=[]
+const S=semaine(lun).filter(x=>x.d>=t)
+const libre=x=>c.slots.includes(x.j*2+x.s)&&!(x.m&&(x.m.lock||x.m.done||!estPlat(x.m)||seulementVides))
+const aFaire=S.filter(libre)
+if(!seulementVides)for(const x of aFaire)if(x.m)put(mk(x.d,x.s),null)
+const tous=semaine(lun).filter(x=>estPlat(repas(x.d,x.s))).map(x=>({...x,r:R.get(repas(x.d,x.s).id)}))
+let veg=c.veg-tous.filter(x=>x.r.cat==='vege').length,fish=c.fish-tous.filter(x=>x.r.cat==='poisson').length
+let depense=tous.reduce((s,x)=>s+prix(x.r,repas(x.d,x.s).p),0),reste=aFaire.length
+const base=autorisees(c,Math.max(c.time,c.timeWe)),frais=new Set()
+for(const x of tous)for(const i of x.r.items)if(/légumes|Frais/.test(ING.get(i.key)?.rayon))frais.add(i.key)
+const nbCat={};for(const x of tous)nbCat[x.r.cat]=(nbCat[x.r.cat]||0)+1
+const ancien=new Set(aFaire.map(x=>x.m?.id))
+for(const x of aFaire){const cx=contexte(x.d);cx.frais=frais;cx.nbCat=nbCat;cx.eco=eco
+cx.voisins=[[x.s?x.d:plus(x.d,-1),x.s?0:1],[x.s?plus(x.d,1):x.d,x.s?0:1]].map(([d,s])=>repas(d,s)).filter(estPlat).map(m=>R.get(m.id).cat)
+if(c.budget)cx.parRepas=Math.max(0,c.budget-depense)/Math.max(1,reste)
+let pool=base.filter(r=>r.time<=tempsMax(c,x.j)&&!cx.vus.has(r.id)&&!ancien.has(r.id))
+if(!pool.length)pool=base.filter(r=>r.time<=tempsMax(c,x.j)&&!(cx.vus.get(r.id)<7))
+const oblige=cat=>{const p=pool.filter(r=>r.cat===cat);if(p.length)pool=p}
+const besoin=Math.max(0,veg)+Math.max(0,fish)
+if(besoin&&(besoin>=reste||Math.random()<besoin/reste))oblige(fish>0&&(veg<=0||x.j<3)?'poisson':'vege')
+let best=null,bs=-1e9;for(const r of pool){const s=note(r,cx,c);if(s>bs){bs=s;best=r}}
+reste--
+if(!best){res.push(x);continue}
+put(mk(x.d,x.s),{id:best.id,p:c.people});depense+=prix(best,c.people);nbCat[best.cat]=(nbCat[best.cat]||0)+1
+if(best.cat==='vege')veg--;if(best.cat==='poisson')fish--
+for(const i of best.items)if(/légumes|Frais/.test(ING.get(i.key)?.rayon))frais.add(i.key)}
+return res} // créneaux impossibles à remplir
+function suggestions(date,soir,n=12,sauf=[]){const c=cfg(),x=contexte(date),j=(jour(date).getDay()+6)%7
+x.voisins=[[soir?date:plus(date,-1),soir?0:1],[soir?plus(date,1):date,soir?0:1]].map(([d,s])=>repas(d,s)).filter(estPlat).map(m=>R.get(m.id).cat)
+const out=[],fam=new Set();for(const[r]of autorisees(c,tempsMax(c,j)).filter(r=>!sauf.includes(r.id)).map(r=>[r,note(r,x,c)]).sort((a,b)=>b[1]-a[1])){if(fam.has(famille(r)))continue;fam.add(famille(r));out.push(r);if(out.length>=n)break}
+return out}
+function bilan(lun){const L=semaine(lun),P=L.filter(x=>estPlat(x.m)),b={nb:P.length,vides:L.filter(x=>!x.m&&x.d>=today()).length,total:0,parts:0,cats:{}}
+for(const x of P){const r=R.get(x.m.id);b.total+=prix(r,x.m.p);b.parts+=x.m.p;b.cats[r.cat]=(b.cats[r.cat]||0)+1}
+return b}
+
+/* ---------- Courses ---------- */
+function finPeriode(){const t=today();return ui.range==='sem'?plus(lundi(t),6):plus(t,ui.range==='14'?13:ui.range==='28'?27:6)}
+function besoins(a,b){const m=new Map();for(const{d,m:p}of repasEntre(a,b)){if(!estPlat(p)||p.done)continue
+for(const i of R.get(p.id).items){if(!m.has(i.key))m.set(i.key,{...ING.get(i.key),need:0,pour:[],premier:d});const e=m.get(i.key);e.need+=i.q*p.p/4;if(!e.pour.includes(p.id))e.pour.push(p.id)}}
+return m}
+function courses(){const c=cfg(),st=stockPar(),L=[]
+for(const e of besoins(today(),finPeriode()).values()){const have=st.get(e.key)||0,left=Math.max(0,e.need-have),q=e.u==='pièce'?Math.ceil(left-.05):Math.ceil(left),pk=e.u!=='pièce'&&PAQUETS[e.n],k='chk:'+slug(e.key)
+L.push({...e,k,have,left:q,basique:c.basiques.includes(e.n),paquets:pk&&q?Math.ceil(q/pk):0,pk,fait:q>0&&(get(k)?.q||0)>=q})}
+return L.sort((a,b)=>a.n.localeCompare(b.n,'fr'))}
+
+/* ---------- Quantités lisibles ---------- */
+const FRAC=[[.25,'¼'],[.33,'⅓'],[.5,'½'],[.67,'⅔'],[.75,'¾']]
+function nb(q){const e=Math.floor(q+.04),f=q-e;if(f<.12)return String(e||Math.round(q*100)/100).replace('.',',');const x=FRAC.reduce((a,b)=>Math.abs(b[0]-f)<Math.abs(a[0]-f)?b:a);return (e?e+' ':'')+x[1]}
+const PLUR={'Œuf':'Œufs'}
+function qte(q,u){if(u==='pièce')return nb(q)
+if(q>=1000)return (Math.round(q/10)/100).toLocaleString('fr-FR')+(u==='g'?' kg':' L')
+if(u==='ml'&&q>=100&&q%10<.01)return (Math.round(q)/10).toLocaleString('fr-FR')+' cl'
+return (q>=20?Math.round(q):Math.round(q*2)/2).toLocaleString('fr-FR')+' '+u}
+const EPICE=/^(paprika|cumin|curry|curcuma|garam|ras-el|sumac|origan|thym|herbes|cardamome|epices|piment doux|muscade|romarin)/
+function cuil(q,i){const n=norm(i.n);let cs=0
+if(i.u==='ml')cs=15;else if(i.u==='g')cs=EPICE.test(n)?7.5:/^(miel|sirop|concentre|miso|harissa|tahini|pesto|beurre de cac|gochujang|pate de tam|gelee)/.test(n)?20:/^(moutarde|mayonnaise|ketchup|creme)/.test(n)?15:/^(farine|fecule|chapelure|cacao)/.test(n)?9:/^sucre/.test(n)?13:0
+if(!cs||q>cs*5.5)return ''
+if(q>=cs*.8)return nb(Math.round(q/cs*2)/2)+' c. à s.'
+return nb(Math.max(.25,Math.round(q/(cs/3)*2)/2))+' c. à c.'}
+const nomNu=i=>i.n.replace(/ \(.*\)/,'')
+const qteC=(q,i)=>{const g=i.n.match(/\((gousse|feuille|tranche|dose)\)/);return g?q+' '+g[1]+(q>1?'s':''):qte(q,i.u)}
+const nomIng=(i,q)=>{let n=i.n.replace(/ \((gousse|feuille|tranche|dose)\)/,'');const g=i.n.match(/\((gousse|feuille|tranche|dose)\)/);if(g)return g[1]+(q>=2?'s':'')+(/^[aeiouéœ]/i.test(n)?' d’':' de ')+n[0].toLowerCase()+n.slice(1)
+if(i.u==='pièce'&&q>=2)n=n.replace(/^(\S+?)(eau|s|x|z)?(?=\s|$)/,(_,a,b)=>b==='eau'?a+'eaux':b?a+b:a+'s').replace(/ nouveau$/,' nouveaux').replace(/ (vert|rouge|confit|nature)$/,' $1s');return n}
+
+/* ---------- Étapes : minuteurs et ingrédients utilisés ---------- */
+const MOTS={une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,douze:12,quinze:15,vingt:20,trente:30}
+const N='(\\d+|'+Object.keys(MOTS).join('|')+')'
+const DUREE=new RegExp('(?<![\\p{L}\\d])'+N+'(?:\\s?(?:à|ou|-)\\s?'+N+')?\\s?(min(?:utes?)?|h(?:eures?)?|s(?:econdes?)?)(?![\\p{L}])(?:\\s?(\\d{2})(?!\\d| ?°|\\s?(?:g|ml|min)))?','giu')
+const val=s=>MOTS[s.toLowerCase()]||+s
+// Découpe un texte en morceaux : chaînes et durées {txt,sec}.
+function morceaux(t){const out=[];let p=0;for(const m of t.matchAll(DUREE)){const u=m[3][0].toLowerCase(),k=u==='h'?3600:u==='m'?60:1;const sec=val(m[1])*k+(u==='h'&&m[4]?+m[4]*60:0)
+if(sec<20||sec>86400)continue;const txt=m[4]&&u!=='h'?m[0].slice(0,m[0].lastIndexOf(m[4])).trimEnd():m[0]
+out.push(t.slice(p,m.index),{txt,sec,max:m[2]?val(m[2])*k:0});p=m.index+txt.length}
+out.push(t.slice(p));return out.filter(x=>x!=='')}
+const phrases=t=>t.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«])/).filter(Boolean)
+const VAGUE=/^(cuit|cuits|frais|fraiche|crue|decortiquee|naturel|ferme|sec|seche|fume|hache|emince|moulue|brut|blanc|blancs|rouge|rouges|noir|noirs|vert|verte|verts|vertes|nature|neutre|filet|haut|cuisse|morceaux|poeler|confit|doux|corail|fraiche|desosse|griller|braiser|mijoter|liquide|the|pour|provence)$/
+function utilises(t,r){const s=' '+norm(t).replace(/[^a-z]+/g,' ')+' '
+return r.items.filter(i=>{const n=norm(i.n)
+if(n==='pomme')return / pommes? (?!de terre)/.test(s);if(n==='pomme de terre')return / pommes? de terre| pommes? grenaille/.test(s)
+if(n==='pates')return / pates | penne | spaghetti| fusilli| tagliatelle| linguine/.test(s)
+if(/^huile/.test(n))return / huil/.test(s);if(/cuisse/.test(n)&&/ (hauts|cuisses?) /.test(s))return true;if(n==='citron'&&/ (agrumes?|zeste) /.test(s))return true
+if(/^pate /.test(n))return / pates? /.test(s);if(/^citron vert/.test(n))return / citrons? vert| zeste| jus /.test(s)
+if(/ legumes /.test(s)&&FL.test(n)&&!/^(ail|citron|orange|pomme$|poire|persil|menthe|basilic|coriandre|aneth|estragon|ciboulette|sauge|romarin|thym|gingembre|citronnelle|piment|raisin|ananas|avocat)/.test(n))return true
+if(VIANDE.test(n)&&/ viande /.test(s)&&!/lardon|jambon/.test(n))return true
+if(POISSON.test(n)&&/ (poisson|filets|paves) /.test(s))return true
+if(/^(emmental|comte|cheddar|parmesan|feta|mozzarella|gorgonzola|bleu|reblochon|beaufort)/.test(n)&&/ fromage /.test(s))return true
+const mots=n.replace(/\(.*?\)/g,'').split(/[^a-z]+/).filter(w=>w.length>2&&!VAGUE.test(w)&&!/^(des|les)$/.test(w))
+return mots.length&&mots.slice(0,2).some(w=>s.includes(' '+w.replace(/[sx]$/,'')))})}

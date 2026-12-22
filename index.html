@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" data-mode="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>À table !</title>
+<meta name="description" content="Menus de la semaine, recettes pas à pas, courses et stock pour toute la famille.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12211c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="À table !">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try{const m=JSON.parse(localStorage.getItem('atable.ui'))?.mode;if(m)document.documentElement.dataset.mode=m}catch{}</script>
+</head>
+<body>
+<nav id="nav" aria-label="Navigation principale"></nav>
+<main id="app"></main>
+<div id="timers" aria-live="polite"></div>
+<div id="cook" hidden></div>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status"></div>
+<noscript>Cette appli a besoin de JavaScript.</noscript>
+<script src="recettes.js"></script>
+<script src="moteur.js"></script>
+<script src="dessins.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
