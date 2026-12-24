@@ -11,6 +11,18 @@ const choixQui=(act,v)=>`<div class="gens" role="radiogroup">${B('<span>Toute la
 function tableHtml(d,s,m){const P=gens();if(!P.length||!estPlat(m))return ''
 const a=absents(d,s,m).split(',')
 return `<section class="atable"><h2>Qui mange ?</h2><div class="gens">${P.map(p=>{const la=!a.includes(p.id);return B(rondP(p,la?'':'abs')+`<span>${esc(p.n)}</span>`,'present',d+'|'+s+'|'+p.id,'',`aria-pressed="${la}"`)}).join('')}${B(ic('plus')+`<span>${m.inv?`${m.inv} invité${s1(m.inv)}`:'Un invité'}</span>`,'invite1',d+'|'+s,'')}${m.inv?B('<span>−1</span>','invite0',d+'|'+s,'','aria-label="Un invité de moins"'):''}</div></section>`}
+// Autour du plat : entrée, dessert, apéro… Les courses et l'addition suivent.
+const avecHtml=m=>{const L=autour(m);return L.length?`<small class="avec">+ ${esc(L.map(id=>V(id).name).join(', '))}</small>`:''}
+const AJOUTS=['entree','dessert','apero','accomp','boisson','pain']
+function autourHtml(d,s,m){const k=d+'|'+s,L=(m.plus||[]).filter(id=>R.has(id));return `<section class="autour"><h2>Avec ce repas</h2>${L.length?`<div class="lines">${L.map(id=>{const r=V(id),non=interdit(r);return `<div>${B(dessin(r)+`<span class="grow">${esc(r.name)}<small${non?' class="ko"':''}>${non?'Sur votre liste noire, laissé de côté':maj(GENRES[r.genre][1])+', '+eur(prix(r,1))+' par personne'}</small></span>`,'recette',id,'pick grow')}${m.done?'':IB('x','sansAutour',k+'|'+id,'Retirer '+r.name,'ghost')}</div>`}).join('')}</div>`:''}${m.done?'':`<div class="chips">${AJOUTS.map(g=>B(ic('plus')+maj(GENRES[g][1]),'completer',k+'|'+g)).join('')}</div>`}</section>`}
+A.sansAutour=x=>{const[d,s,id]=x.split('|'),m=repas(d,+s),L=(m.plus||[]).filter(y=>String(y)!==id);act(()=>put(mk(d,+s),{...m,plus:L.length?L:undefined}))}
+A.ajouteAutour=x=>{const[d,s,id]=x.split('|'),m=repas(d,+s);pile.pop();const u=act(()=>put(mk(d,+s),{...m,plus:[...new Set([...(m.plus||[]),nid(id)])]}));majFeuille(true);toast('Ajouté au repas, les courses suivent',u)}
+// Huit idées du moment, puis tout le rayon par la recherche.
+A.completer=x=>{const[d,s,g]=x.split('|'),k=d+'|'+s,m=repas(d,+s),ctx=fn=>pour({d,s:+s,m},fn);let q=''
+const idee=ctx(()=>{const vus=new Set(),cx=contexte(d),c=cfg();return autorisees(c,999,g).filter(r=>!(m.plus||[]).includes(r.id)).map(r=>[r,note(r,cx,c)]).sort((a,b)=>b[1]-a[1]).map(y=>y[0]).filter(r=>!vus.has(famille(r))&&vus.add(famille(r))).slice(0,10)})
+const liste=()=>ctx(()=>{const L=q?cherche(q).filter(r=>r.genre===g&&!interdit(r)).slice(0,40):idee;return `<div class="stack" style="--g:8px">${L.map(r=>B(dessin(r)+`<span class="grow">${esc(r.name)}<small>${r.time} min, ${eur(prix(r,1))} par personne</small></span>`,'ajouteAutour',k+'|'+r.id,'pick wide')).join('')||'<p>Rien trouvé. Essayez un mot plus court.</p>'}</div>`})
+A._autourQ=v=>{q=v;$('choix').innerHTML=liste()}
+feuille(()=>[maj(GENRES[g][1])+', '+quand({d,s:+s}).toLowerCase(),`<div class="search">${ic('loupe')}<input id="qAutour" type="search" placeholder="Chocolat, citron, sans four…" data-live="_autourQ" aria-label="Rechercher"></div><div id="choix">${liste()}</div>`])}
 const majTable=(d,s,o)=>{const m={...repas(d,s),...o};idees=null;act(()=>put(mk(d,s),{...m,p:partsDe(d,s,m)}))}
 A.present=x=>{const[d,s,id]=x.split('|'),m=repas(d,+s),a=absents(d,+s,m).split(',').filter(Boolean);majTable(d,+s,{sans:a.includes(id)?a.filter(y=>y!==id):[...a,id]})
 const z=repas(d,+s);if(pour({d,s:+s,m:z},()=>!z.ok&&interdit(V(z.id))))toast('Ce plat ne convient plus à tout le monde')}

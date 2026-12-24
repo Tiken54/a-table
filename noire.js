@@ -176,12 +176,12 @@ Harissa: Concentré de tomate*1g; Paprika*.3g; ~
 Gingembre: Citronnelle*.08p; ~
 Citronnelle: Citron vert*.5p#le zeste surtout; Gingembre*6g; ~
 Safran (dose): Curcuma*1g; ~
-Noix: Noisettes*1g; Amandes*1g; Sésame*.4g; ~
-Noisettes: Noix*1g; Amandes*1g; Sésame*.4g; ~
-Amandes: Noisettes*1g; Noix*1g; Sésame*.4g; ~
-Amandes effilées: Noisettes*1g; Sésame*.5g; ~
+Noix: Noisettes*1g; Amandes*1g; Graines de tournesol*1g; Sésame*.4g; ~
+Noisettes: Noix*1g; Amandes*1g; Graines de tournesol*1g; Sésame*.4g; ~
+Amandes: Noisettes*1g; Noix*1g; Graines de tournesol*1g; Sésame*.4g; ~
+Amandes effilées: Noisettes*1g; Graines de tournesol*1g; Sésame*.5g; ~
 Pignons de pin: Amandes*1g; Noix*1g; Sésame*.5g; ~
-Noix de cajou: Amandes*1g; Cacahuète*1g; Sésame*.4g; ~
+Noix de cajou: Amandes*1g; Cacahuète*1g; Graines de tournesol*1g; Sésame*.4g; ~
 Cacahuète: Noix de cajou*1g; Amandes*1g; Sésame*.4g; ~
 Beurre de cacahuète: Tahini*1g; Lait de coco*1ml
 Tahini: Beurre de cacahuète*1g; Yaourt nature*1.5g; Huile d’olive*.5ml
@@ -202,6 +202,54 @@ Sucre: Miel*1g; ~
 Pâte de tamarin: Citron vert*.04p#avec une pincée de sucre; ~
 Gelée de cassis: Miel*1g; ~
 Tofu fumé: Tofu ferme*1g; Champignon*1.2g
+Chocolat noir: !Chocolat noir sans soja*1g
+Pépites de chocolat: !Chocolat noir sans soja*1g#haché; Raisin sec*1g; Noisettes*.8g
+Chocolat au lait: !Chocolat noir sans soja*1g; Chocolat noir*1g
+Chocolat blanc: Chocolat noir*1g; Noix de coco râpée*.5g
+Cacao non sucré: Café*.3g; ~
+Mascarpone: Ricotta*1g; Fromage frais*1g; !Yaourt de soja*1g#égoutté dans un filtre à café
+Yaourt grec: Yaourt nature*1g; Fromage blanc*1g; !Yaourt de soja*1g
+Fromage blanc: Yaourt grec*1g; Ricotta*1g; !Yaourt de soja*1g
+Roquefort: Fromage de chèvre*1g; Comté*1g
+Caramel au beurre salé: Miel*.7g; Sirop d’érable*.6ml
+Poudre d’amande: Noix de coco râpée*.8g; Graines de tournesol*1g#mixées en poudre; Farine*.6g
+Pistache: Graines de courge*1g; Amandes*1g; ~
+Noix de pécan: Noix*1g; Graines de tournesol*1g; ~
+Graines de courge: Graines de tournesol*1g; Sésame*.6g; ~
+Graines de tournesol: Graines de courge*1g; Sésame*.6g; ~
+Noix de coco râpée: Amandes effilées*.8g; Sésame*.4g; ~
+Datte: Figue sèche*1g; Abricot sec*1g; Raisin sec*1g
+Cranberry séchée: Raisin sec*1g; Abricot sec*1g; ~
+Cannelle: Extrait de vanille*2ml; ~
+Extrait de vanille: Cannelle*.2g; ~
+Vanille (gousse): Extrait de vanille*8ml; Cannelle*2g; ~
+Eau de fleur d’oranger: Extrait de vanille*.4ml; ~
+Sucre roux: Sucre*1g; Miel*.8g
+Sucre glace: Sucre*1g#mixé très fin; Miel*.7g
+Fraise: Framboise*1g; Pêche*1g; Kiwi*.008p
+Framboise: Fraise*1g; Myrtille*1g; Mûre*1g
+Myrtille: Mûre*1g; Framboise*1g; Raisin frais*1g
+Mûre: Myrtille*1g; Framboise*1g
+Fruits rouges surgelés: Cerise*1g; Pêche*1g
+Cerise: Prune*1g; Framboise*1g
+Pêche: Abricot*1g; Poire*.006p; Mangue*.003p
+Abricot: Pêche*1g; Prune*1g
+Banane: Poire*1p; Mangue*.5p
+Mangue: Pêche*300g; Ananas*300g
+Chorizo: !Allumettes de dinde*1g; Poivron*.006p#avec une cuillère de paprika; ~
+Magret séché: Jambon cru (tranche)*.05p; Champignon*1.3g#bien dorés; ~
+Truite fumée: Saumon fumé*1g; Jambon cru (tranche)*.05p
+Sardine en boîte: Maquereau en boîte*1g; Thon au naturel*1g
+Maquereau en boîte: Sardine en boîte*1g; Thon au naturel*1g
+Edamame: Petits pois*1g; Fève surgelée*1g
+Lait d’amande: Lait*1ml; !Boisson au soja*1ml; !Boisson au riz*1ml
+Farine complète: Farine*1g; !Farine de riz*1g
+Rhum blanc: Jus de pomme*1ml; ~
+Sauce Worcestershire: Sauce soja*.8ml; ~
+Raifort: Moutarde*1g; ~
+Matcha: Thé vert*1g#en poudre fine; ~
+Pain polaire: Tortilla de blé*1p; !Pain sans gluten*60g
+Brioche: Pain*1g; !Pain sans gluten*1g
 Allumettes de dinde: Champignon*1.3g; Tofu fumé*1g`.split('\n')){
 const i=l.indexOf(':'),L=[];let sans=false
 for(const x of l.slice(i+1).split(';').map(s=>s.trim())){if(x==='~'){sans=true;continue}
@@ -223,6 +271,10 @@ let t=' '+racine(r.name)+' ';if(n==='Pomme'||n==='Poire')t=t.replace(/ pomme (de
 if(n==='Pâtes'&&/ (penne|spaghetti|fusilli|tagliatelle|linguine) /.test(t))return true
 if(/^Citron/.test(n)&&n!=='Citronnelle')return / citron(ne)? /.test(t)
 const m=motsDe(n);return m.length>0&&m.slice(0,2).some(w=>t.includes(' '+w+' '))}
+// Ce qui porte la recette et ne se remplace pas : les œufs montés en neige, la farine d'un pain, la crème fouettée.
+const SALE=/^(Huile d’olive|Fromage de chèvre|Ail|Moutarde|Comté|Emmental|Tahini|Vinaigre|Sésame|Olives|Persil|Bouillon)/
+function socle(r,i){if(!r.base)return false;const t=r._tx??(r._tx=norm(r.steps.join(' ')))
+return i.n==='Œuf'?/en neige|jaunes|les blancs/.test(t):/^Farine/.test(i.n)?r.genre==='pain'||/petrir|jeter la farine/.test(t):i.n==='Crème'?/chantilly/.test(t):false}
 function auCoeur(r,i){if(CHAIR(i.n))return true
 if(dansLeNom(r,i.n))return true
 if(i.n==='Œuf')return i.q>2
@@ -237,15 +289,16 @@ const COCO=/curry|gingembre|citronnelle|garam|curcuma|coriandre|citron vert|nuoc
 const NOIX=['Fruits à coque','Arachide']
 // Remplaçants possibles pour un ingrédient dans une recette donnée.
 function optionsPour(r,i,ex,{coeur=false,groupe=true}={}){const S=remplacants(i.n),exo=r.items.some(x=>COCO.test(norm(x.n))),rang=o=>o.fort?-2:o.n==='Lait de coco'?(exo?-1:5):0
-return {L:S.L.filter(o=>(!o.fort||groupe)&&(!coeur||o.fort)&&!r.items.some(x=>x.n===o.n)&&!ex.some(t=>touche({n:o.n},t))&&!(ex.some(t=>NOIX.includes(t))&&famillesDe(o.n).some(f=>NOIX.includes(f)))).filter((o,k,a)=>a.findIndex(x=>x.n===o.n)===k).sort((a,b)=>rang(a)-rang(b)),sans:S.sans&&!coeur}}
+const doux=SUCRE.has(r.genre)&&r.base
+return {L:S.L.filter(o=>!(doux&&SALE.test(o.n))&&!(doux&&i.n==='Farine'&&o.n==='Fécule de maïs'&&i.q>50)&&(!o.fort||groupe)&&(!coeur||o.fort)&&!r.items.some(x=>x.n===o.n)&&!ex.some(t=>touche({n:o.n},t))&&!(ex.some(t=>NOIX.includes(t))&&famillesDe(o.n).some(f=>NOIX.includes(f)))).filter((o,k,a)=>a.findIndex(x=>x.n===o.n)===k).sort((a,b)=>rang(a)-rang(b)),sans:S.sans&&!coeur}}
 const chiffre=(o,q)=>{const v=q*o.k;return o.u==='pièce'?Math.max(.25,Math.round(v*4)/4):v>=20?Math.round(v/5)*5:Math.max(1,Math.round(v*2)/2)}
 // niveaux : Map aliment -> 'adapter' | 'strict'. Renvoie {etat:'ok'|'adapte'|'non', r, causes, rempl, coupable}
 function juger(r,niv,choix,perso){const ex=[...niv.keys()],items=[],rempl=[],causes=new Set();let coupable=null
-for(const i of r.items){const L=ex.filter(t=>touche(i,t,r.perso)),ov=choix[i.n]
+for(const i of r.items){const L=ex.filter(t=>touche(i,t,r.perso)&&!sansObjet(t,r)),ov=choix[i.n]
 if(!L.length&&ov===undefined){items.push(i);continue}
 L.forEach(t=>causes.add(t))
 if(coupable)continue
-if(L.some(t=>niv.get(t)==='strict')){coupable=i;continue}
+if(L.some(t=>niv.get(t)==='strict')||L.length&&socle(r,i)){coupable=i;continue}
 const groupe=!L.length||L.every(t=>GROUPES[t]),coeur=L.length>0&&auCoeur(r,i),o=optionsPour(r,i,ex,{coeur,groupe}),veut=ov!==undefined?ov:perso[i.n]
 let v=veut?o.L.find(x=>x.n===veut):null
 if(!v&&!(veut===''&&o.sans))v=o.L[0]||null
@@ -259,7 +312,7 @@ if(!coupable&&rempl.filter(x=>x.vers).length>MAXI)coupable=rempl[0].de
 const C=[...causes]
 if(coupable)return {etat:'non',r,causes:C,rempl:[],coupable}
 if(!rempl.length)return {etat:'ok',r,causes:C,rempl}
-return {etat:'adapte',r:{...r,...profil({...r,items}),items,rempl,_masse:0},causes:C,rempl}}
+return {etat:'adapte',r:r.avec(items,{rempl}),causes:C,rempl}}
 
 /* ---------- Versions des recettes selon la liste noire en cours ---------- */
 let _ver=new Map(),_vrev='',_vers=new Map()
@@ -282,7 +335,7 @@ const essai=(L,mode='adapter')=>{const n=niveaux();for(const t of L)n.set(t,mode
 const jugeEssai=(r,niv)=>juger(R.get(r.id)||r,niv,get('rs:'+r.id)||VIDE_,Object.fromEntries(all('sub:')))
 // Plats proches, autorisés, pour remplacer un plat écarté.
 function pareils(r,n=6){const o=R.get(r.id)||r,gros=new Set(o.items.filter(i=>!cfg().basiques.includes(i.n)).map(i=>i.n)),fam=new Set([famille(o)]),out=[]
-const S=tous().filter(x=>x.id!==o.id&&!interdit(x)&&!info(x.id).hidden).map(x=>{let s=(x.type===o.type)*1.4+(x.cat===o.cat)*1.2+(x.four===o.four)*.3-Math.abs(x.time-o.time)/60;let k=0;for(const i of x.items)if(gros.has(i.n))k++
+const S=[...R.values()].filter(x=>x.genre===o.genre).map(x=>V(x.id)).filter(x=>x.id!==o.id&&!interdit(x)&&!info(x.id).hidden).map(x=>{let s=(x.type===o.type)*1.4+(x.cat===o.cat)*1.2+(x.four===o.four)*.3-Math.abs(x.time-o.time)/60;let k=0;for(const i of x.items)if(gros.has(i.n))k++
 return [x,s+k/Math.max(4,x.items.length)*3]}).sort((a,b)=>b[1]-a[1])
 for(const[x]of S){if(fam.has(famille(x)))continue;fam.add(famille(x));out.push(x);if(out.length>=n)break}return out}
 

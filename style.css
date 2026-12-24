@@ -331,3 +331,11 @@ body.cooking #timers{bottom:auto;top:calc(64px + env(safe-area-inset-top));left:
 .gfin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{#nav,.noprint,#timers,#toast{display:none!important}body{padding:0;background:#fff;color:#000}dialog{position:static;max-height:none;overflow:visible}}
+/* Moments du repas et ce qui entoure le plat */
+.chips.moments button{min-height:48px;border-radius:14px;font-weight:700;background:var(--card)}
+.chips.moments button[aria-pressed=true]{background:var(--main);color:var(--on-main)}
+.chips.tri{margin-top:8px}
+.meal .avec,.carton .avec{display:block;color:var(--soft);font-weight:500;margin-top:3px}
+.autour{margin:4px 0 6px}.autour .chips{margin-top:10px}.autour .chips svg.i{width:16px;height:16px;color:var(--main)}
+.autour .lines>div{padding:4px 0;gap:4px}
+.carton .avec{color:#46517a}

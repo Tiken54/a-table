@@ -56,21 +56,41 @@ const FAMILLES={'Tomates':[/^tomate|concentre de tomate|ketchup|sauce tomate/,1]
 'Tous les riz':[/^riz/,1],'Pâtes et nouilles':[/^(pates|nouilles|vermicelles|macaroni|crozet|gnocchi|ravioles|feuilles de lasagne)/],'Tous les pains':[/^(pain|baguette)/,1],'Maïs (toutes formes)':[/\bmais\b|polenta/],'Sarrasin':[/sarrasin|soba|crozet/,1],'Lentilles':[/lentille/,1],'Haricots secs':[/haricots (blancs|rouges|noirs)|flageolet/,1],'Tofu':[/tofu/,1],
 'Fromages':[/emmental|parmesan|comte|cheddar|mozzarella|ricotta|gorgonzola|halloumi|paneer|reblochon|beaufort|\btome\b|mont d|bleu|fromage|feta|ravioles|pesto/],'Fromages bleus':[/^bleu|gorgonzola|roquefort/,1],
 'Toutes les viandes':[/poulet|dinde|canard|porc\b|boeuf|agneau|\bveau|lapin|jambon|lardon|bacon|sauciss|boudin|andouill|chair a/],'Viande hachée':[/hache|chair a/],'Charcuterie':[/jambon|lardon|bacon|sauciss|boudin|andouill|chair a/],'Jambons (blanc et cru)':[/jambon/,1],'Boudin et andouillette':[/boudin|andouill/],'Poulet (tous morceaux)':[/poulet/,1],'Canard':[/canard/,1],'Dinde':[/dinde/,1],
-'Saumon (frais et fumé)':[/saumon/,1],'Crevettes':[/crevette/,1],'Curry (et garam masala)':[/^curry|garam/,1],'Vinaigres':[/^vinaigre/,1],'Sucre et miel':[/^(sucre|miel|sirop)/]}
+'Saumon (frais et fumé)':[/saumon/,1],'Crevettes':[/crevette/,1],'Curry (et garam masala)':[/^curry|garam/,1],'Vinaigres':[/^vinaigre/,1],'Sucre et miel':[/^(sucre|miel|sirop)/],'Chocolat':[/chocolat|cacao|pate a tartiner/,1],'Fruits rouges':[/fraise|framboise|myrtille|^mure|groseille|fruits rouges|cranberry|cassis/],'Fruits à noyau':[/^(peche|abricot|prune|pruneau|mirabelle|cerise|mangue)/]}
 const PROCHES=new Set(['Oignons','Champignons',...Object.keys(FAMILLES).filter(f=>FAMILLES[f][1])])
 // Équivalents absents du catalogue : unité, prix, rayon, familles.
-const NEUFS={'Crème de soja':['ml',5,2,['Soja']],'Boisson au soja':['ml',1.8,4,['Soja']],'Boisson au riz':['ml',2,4,[]],'Margarine végétale':['g',5,2,[]],'Yaourt de soja':['g',4,2,['Soja']],'Levure nutritionnelle':['g',40,4,[]],'Râpé végétal':['g',14,2,[]],'Pâtes sans gluten':['g',5,4,['Pâtes et nouilles','Maïs (toutes formes)']],'Lasagnes sans gluten':['g',8,4,['Pâtes et nouilles','Maïs (toutes formes)']],'Farine de riz':['g',4,4,[]],'Chapelure sans gluten':['g',9,4,['Maïs (toutes formes)']],'Pain sans gluten':['g',9,3,['Tous les pains','Œufs']],'Pâte brisée sans gluten':['pièce',3.2,2,[]],'Pâte feuilletée sans gluten':['pièce',3.6,2,[]],'Pâte à pizza sans gluten':['pièce',3.6,2,[]],'Tamari sans gluten':['ml',14,4,['Soja']],'Allumettes de dinde':['g',13,1,['Volaille','Dinde','Toutes les viandes','Charcuterie']],'Jambon de dinde':['g',16,1,['Volaille','Dinde','Toutes les viandes','Charcuterie']],'Jus de pomme':['ml',2,5,[]],'Bouillon sans céleri':['pièce',.3,4,[]]}
+const NEUFS={'Crème de soja':['ml',5,2,['Soja']],'Boisson au soja':['ml',1.8,4,['Soja']],'Boisson au riz':['ml',2,4,[]],'Margarine végétale':['g',5,2,[]],'Yaourt de soja':['g',4,2,['Soja']],'Levure nutritionnelle':['g',40,4,[]],'Râpé végétal':['g',14,2,[]],'Pâtes sans gluten':['g',5,4,['Pâtes et nouilles','Maïs (toutes formes)']],'Lasagnes sans gluten':['g',8,4,['Pâtes et nouilles','Maïs (toutes formes)']],'Farine de riz':['g',4,4,[]],'Chapelure sans gluten':['g',9,4,['Maïs (toutes formes)']],'Pain sans gluten':['g',9,3,['Tous les pains','Œufs']],'Pâte brisée sans gluten':['pièce',3.2,2,[]],'Pâte feuilletée sans gluten':['pièce',3.6,2,[]],'Pâte à pizza sans gluten':['pièce',3.6,2,[]],'Tamari sans gluten':['ml',14,4,['Soja']],'Allumettes de dinde':['g',13,1,['Volaille','Dinde','Toutes les viandes','Charcuterie']],'Jambon de dinde':['g',16,1,['Volaille','Dinde','Toutes les viandes','Charcuterie']],'Jus de pomme':['ml',2,5,[]],'Bouillon sans céleri':['pièce',.3,4,[]],'Chocolat noir sans soja':['g',22,4,['Chocolat']]}
+const NOUVEAUX={} // ingrédients du grand carnet, avec leurs familles
 const _fam=new Map()
-function famillesDe(n){if(NEUFS[n])return NEUFS[n][3];if(!_fam.has(n)){const k=norm(n);_fam.set(n,[...Object.keys(FAMILLES).filter(f=>FAMILLES[f][0].test(k)),...Object.keys(GROUPES).filter(g=>GROUPES[g].test(k))])}return _fam.get(n)}
-// Tout ce qui se déduit des ingrédients, sans rien enregistrer.
-function profil(r){const nn=r.items.map(i=>norm(i.n)),groups=Object.keys(GROUPES).filter(g=>r.items.some(i=>famillesDe(i.n).includes(g))),g=x=>groups.includes(x),s=r.items.filter(i=>SAISON[i.n])
-return {groups,tags:new Set(r.items.flatMap(i=>[i.n,...famillesDe(i.n)])),
-cat:g('Poisson')&&nn.some(n=>GROUPES.Poisson.test(n)&&!/nuoc|anchois/.test(n))||g('Fruits de mer')?'poisson':g('Bœuf')||g('Agneau')||g('Veau')?'boeuf':g('Volaille')||g('Lapin')?'volaille':g('Porc')?'porc':nn.some(n=>/nuoc|anchois/.test(n))?'poisson':'vege',
-search:norm(r.name+' '+r.items.map(i=>i.n).join(' ')),saison:s.map(i=>SAISON[i.n])}}
-function enrichir(r){r.items=r.items.map(enPieces);Object.assign(r,profil(r))
-const st=norm(r.steps.join(' ')),nm=norm(r.name)
-r.four=/\bfour\b|enfourn|rotir|gratiner|\d{3} ?°c/.test(st)
-r.type=/soupe|veloute|bouillon|minestrone|potage|gaspacho|chorba|pozole/.test(nm)?'soupe':/salade|taboule|fattouche|panzanella/.test(nm)?'salade':/^(pates|penne|spaghetti|gnocchi|lasagne|fusilli|crozet|tagliatelle|macaroni|linguine|nouilles|vermicelles)/.test(nm)?'pates':'plat'
+function famillesDe(n){if(NOUVEAUX[n])return NOUVEAUX[n];if(NEUFS[n])return NEUFS[n][3];if(!_fam.has(n)){const k=norm(n);_fam.set(n,[...Object.keys(FAMILLES).filter(f=>FAMILLES[f][0].test(k)),...Object.keys(GROUPES).filter(g=>GROUPES[g].test(k))])}return _fam.get(n)}
+// Tout ce qui se déduit d'une recette n'est calculé qu'au moment où on le demande : avec des milliers de recettes, l'ouverture reste immédiate.
+const _ni=new Map(),nin=n=>{let v=_ni.get(n);if(v===undefined)_ni.set(n,v=norm(n));return v}
+const _gr=new Map(),groupesDe=n=>{let v=_gr.get(n);if(!v)_gr.set(n,v=famillesDe(n).filter(f=>GROUPES[f]));return v}
+class Rec{
+get groups(){return this._g||(this._g=[...new Set(this.items.flatMap(i=>groupesDe(i.n)))])}
+get tags(){return this._t||(this._t=new Set(this.items.flatMap(i=>[i.n,...famillesDe(i.n)])))}
+get cat(){if(this._c)return this._c;const G=this.groups,g=x=>G.includes(x),nn=this.items.map(i=>nin(i.n))
+return this._c=g('Poisson')&&this.items.some(i=>groupesDe(i.n).includes('Poisson')&&!/nuoc|anchois|worcester/.test(nin(i.n)))||g('Fruits de mer')?'poisson':g('Bœuf')||g('Agneau')||g('Veau')?'boeuf':g('Volaille')||g('Lapin')?'volaille':g('Porc')?'porc':nn.some(n=>/nuoc|anchois/.test(n))?'poisson':'vege'}
+get search(){return this._r||(this._r=nin(this.name)+' '+this.items.map(i=>nin(i.n)).join(' '))}
+get saison(){return this._m||(this._m=this.items.filter(i=>SAISON[i.n]).map(i=>SAISON[i.n]))}
+get four(){return this._f??(this._f=/\bfour\b|enfourn|rotir|gratiner|\d{3} ?°c/.test(norm(this.steps.join(' '))))}
+set four(v){this._f=v}
+get type(){if(this._y)return this._y;const nm=nin(this.name)
+return this._y=/soupe|veloute|bouillon|minestrone|potage|gaspacho|chorba|pozole/.test(nm)?'soupe':/salade|taboule|fattouche|panzanella/.test(nm)?'salade':/^(pates|penne|spaghetti|gnocchi|lasagne|fusilli|crozet|tagliatelle|macaroni|linguine|nouilles|vermicelles)/.test(nm)?'pates':'plat'}
+set type(v){this._y=v}
+// Étapes du grand carnet : on y rappelle les ingrédients que le texte ne cite pas.
+get steps(){if(this._sf)return this._sf;const t=norm(this._s.join(' ')),vu=new Set(utilises(this._s.join(' '),this).map(i=>i.n)),L=this.items.filter(i=>!vu.has(i.n)&&!sousEntendu(nin(i.n),t)).map(i=>i.n.replace(/ \((gousse|dose|tranche|feuille)\)/,'')).map(n=>n[0].toLowerCase()+n.slice(1))
+return this._sf=L.length?this._s.map((s,i)=>i===1?s+' Dans cette recette : '+L.join(', ').replace(/, ([^,]+)$/,' et $1')+'.':s):this._s}
+set steps(v){this._sf=v}
+// Même recette avec d'autres ingrédients.
+avec(items,o){this.steps;return Object.assign(new Rec(),this,{items,_g:0,_t:0,_c:0,_r:0,_m:0,_masse:0},o)}}
+Object.assign(Rec.prototype,{genre:'plat',fait:0,ref:null,perso:false})
+// Moments du repas. Les menus se composent avec les plats ; le reste s'ajoute autour.
+const GENRES={plat:['Plats','plat'],apero:['Apéro','apéro'],entree:['Entrées','entrée'],accomp:['Accompagnements','accompagnement'],dessert:['Desserts','dessert'],gouter:['Goûters','goûter'],matin:['Petit-déjeuner','petit-déjeuner'],boisson:['Boissons','boisson'],pain:['Pains et brioches','pain'],sauce:['Sauces et bases','sauce']}
+const SUCRE=new Set(['dessert','gouter','matin','boisson','pain'])
+const sansObjet=(t,r)=>t==='Fruits (sucré-salé)'&&SUCRE.has(r.genre) // « pas de sucré-salé » ne vise pas les desserts
+const estRepas=r=>r.genre==='plat'
+function enrichir(o){o.items=o.items.map(enPieces);const r=Object.assign(new Rec(),o)
 for(const i of r.items)if(!ING.has(i.key))ING.set(i.key,{n:i.n,u:i.u,key:i.key,rayon:rayon(i.n)})
 R.set(r.id,r);return r}
 for(const n in NEUFS){const[u,p,g]=NEUFS[n],k=cle(n,u);ING.set(k,{n,u,key:k,rayon:RAYONS[g]});window.PRIX[k]=p}
@@ -155,7 +175,7 @@ const VM=x=>pour(x,()=>V(x.m.id))
 const partsDe=(d,s,m)=>avecTable(absents(d,s,m),()=>Math.max(.5,(gens().length?cfg().people+(m?.inv||0):m?.p||cfg().people)*(gens().length&&m?.dbl?2:1)))
 // Nombre de personnes à annoncer pour un repas.
 const tetes=(d,s,m)=>gens().length?avecTable(absents(d,s,m),()=>cfg().la.length+(m.inv||0)):Math.round(m.p)
-const garderTable=m=>m?Object.fromEntries(['sans','inv','dbl'].filter(k=>m[k]!=null).map(k=>[k,m[k]])):{}
+const garderTable=m=>m?Object.fromEntries(['sans','inv','dbl','plus'].filter(k=>m[k]!=null).map(k=>[k,m[k]])):{}
 // Remet les portions d'aplomb quand la tablée change.
 function recompter(){for(const[k,m]of all('m:')){const d=k.slice(0,10),s=+k.slice(11);if(d<today()||m.done||!estPlat(m))continue;const p=partsDe(d,s,m);if(p!==m.p)put('m:'+k,{...m,p})}}
 // Pour qui un aliment est-il banni ? Vide si c'est toute la maison.
@@ -168,7 +188,8 @@ const exclus=c=>c.ex
 /* ---------- Aliments bloqués ---------- */
 const racine=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim().replace(/([a-z]{3,}?)[sx]?(?= |$)/g,'$1')
 const _nb=new Map()
-function contient(r,t){if(r.tags.has(t))return true
+function contient(r,t){if(sansObjet(t,r))return false
+for(const i of r.items)if(i.n===t||famillesDe(i.n).includes(t))return true
 if(t.startsWith('mot:')){const k=racine(t.slice(4));return r.items.some(i=>(' '+racine(i.n)).includes(' '+k))||!!r.perso&&(' '+racine(r.name)).includes(' '+k)}
 return !!r.perso&&!FAMILLES[t]&&!GROUPES[t]&&r.items.some(i=>(' '+racine(i.n)+' ').includes(' '+racine(t)+' '))}
 const nbAvec=t=>{if(!_nb.has(t))_nb.set(t,[...R.values()].filter(r=>contient(r,t)).length);return _nb.get(t)}
@@ -197,6 +218,10 @@ const setInfo=(id,o)=>put('r:'+id,{...info(id),...o})
 const mk=(date,soir)=>'m:'+date+':'+(soir?1:0)
 const repas=(date,soir)=>get(mk(date,soir))
 const estPlat=m=>!!m&&R.has(m.id)
+// Ce qu'on sert autour du plat : entrée, dessert, apéro… et pour combien de personnes.
+const autour=m=>(m?.plus||[]).filter(id=>R.has(id)&&!interdit(R.get(id)))
+const partsAutour=m=>m.id==='rest'||m.p==null?cfg().people:m.p/(m.dbl?2:1)
+const prixAutour=(m,p)=>autour(m).reduce((s,id)=>s+prix(V(id),p),0)
 const titre=m=>estPlat(m)?V(m.id).name:m?.id==='rest'?'Restes'+(m.of!=null&&R.has(m.of)?' de '+V(m.of).name.replace(/^./,c=>c.toLowerCase()):''):m?.id==='free'?(m.note||'Pas de repas à prévoir'):'À compléter'
 function semaine(lun){const c=cfg(),out=[];for(let j=0;j<7;j++)for(const s of [0,1]){const d=plus(lun,j),m=repas(d,s);if(m||c.slots.includes(j*2+s)&&!(gens().length&&absents(d,s).split(',').length===gens().length&&absents(d,s)))out.push({d,s,j,m})}return out}
 function repasEntre(a,b){const out=[];for(let d=a;d<=b;d=plus(d,1))for(const s of[0,1]){const m=repas(d,s);if(m)out.push({d,s,m})}return out}
@@ -219,17 +244,17 @@ function nomsStock(){const m=new Map(),t=today();for(const s of stock()){const j
 
 /* ---------- Proposition de menus ---------- */
 const COUPE=/ · |\u00a0: |, /
-const famille=r=>r.name.split(COUPE)[0]
-const parties=r=>{const i=r.name.search(COUPE);return i<0?[r.name]:[r.name.slice(0,i),r.name.slice(i).replace(/^( · |\u00a0: |, )/,'')]}
+const famille=r=>r.base||r.name.split(COUPE)[0]
+const parties=r=>{if(r.base)return [r.base,r.name];const i=r.name.search(COUPE);return i<0?[r.name]:[r.name.slice(0,i),r.name.slice(i).replace(/^( · |\u00a0: |, )/,'')]}
 function tempsMax(c,j){return j>=5?c.timeWe:c.time}
-function autorisees(c,max){return [...R.keys()].filter(id=>!info(id).hidden).map(ver).filter(v=>v.etat!=='non'&&v.r.time<=max).map(v=>v.r)}
+function autorisees(c,max,genre='plat'){return [...R.values()].filter(r=>r.genre===genre&&!info(r.id).hidden).map(r=>r.id).map(ver).filter(v=>v.etat!=='non'&&v.r.time<=max).map(v=>v.r)}
 function contexte(date){const vus=new Map()
 for(const{d,m}of repasEntre(plus(date,-21),plus(date,34)))if(estPlat(m)){const e=Math.abs(ecart(d,date));vus.set(m.id,Math.min(e,vus.get(m.id)??99))}
 const fam=new Map();for(const[id,e]of vus)for(const k of parties(V(id)))fam.set(k,Math.min(e,fam.get(k)??99))
 return {vus,fam,noms:nomsStock(),mois:jour(date).getMonth()+1}}
 function note(r,x,c){let s=Math.random()*1.1;const i=info(r.id)
 for(const t in c.taste)if(c.taste[t]===1&&contient(r,t))s+=.7
-s+=envie(r);if(i.fav)s+=.5;if(i.stars)s+=(i.stars-3)*.35
+s+=envie(r);if(!r.base)s+=.3;if(i.fav)s+=.5;if(i.stars)s+=(i.stars-3)*.35
 if(c.season){const k=saisonOK(r,x.mois);if(k!=null)s+=(k-.5)*1.1}
 if(x.vus.has(r.id))s-=5
 for(const k of parties(r)){const f=x.fam.get(k);if(f!=null&&f<=10)s-=1.8}
@@ -287,13 +312,13 @@ for(const x of repasEntre(d,plus(d,3)))if(x.m.id==='rest'&&x.m.of===m.id&&(x.d>d
 if(ui.cook?.slot===d+'|'+s&&!ui.cook.ouvert)ui.cook=null}
 return [n,v]}
 function bilan(lun){const L=semaine(lun),P=L.filter(x=>estPlat(x.m)),b={nb:P.length,vides:L.filter(x=>!x.m&&x.d>=today()).length,total:0,parts:0,cats:{}}
-for(const x of P){const r=VM(x);b.total+=prix(r,x.m.p);b.parts+=x.m.p;b.cats[r.cat]=(b.cats[r.cat]||0)+1}
+for(const x of P){const r=VM(x);b.total+=prix(r,x.m.p)+pour(x,()=>prixAutour(x.m,partsAutour(x.m)));b.parts+=x.m.p;b.cats[r.cat]=(b.cats[r.cat]||0)+1}
 return b}
 
 /* ---------- Courses ---------- */
 function finPeriode(){const t=today();return ui.range==='sem'?plus(lundi(t),6):plus(t,ui.range==='14'?13:ui.range==='28'?27:6)}
-function besoins(a,b){const m=new Map();for(const{d,s,m:p}of repasEntre(a,b)){if(!estPlat(p)||p.done)continue
-for(const i of VM({d,s,m:p}).items){if(!m.has(i.key))m.set(i.key,{...ING.get(i.key),need:0,pour:[],premier:d});const e=m.get(i.key);e.need+=i.q*p.p/4;if(!e.pour.includes(p.id))e.pour.push(p.id)}}
+function besoins(a,b){const m=new Map();for(const{d,s,m:p}of repasEntre(a,b)){if(p.done)continue;const x={d,s,m:p},ajoute=(r,n)=>{for(const i of r.items){if(!m.has(i.key))m.set(i.key,{...ING.get(i.key),need:0,pour:[],premier:d});const e=m.get(i.key);e.need+=i.q*n/4;if(!e.pour.includes(r.id))e.pour.push(r.id)}}
+if(estPlat(p))ajoute(VM(x),p.p);if(p.plus)pour(x,()=>autour(p).forEach(id=>ajoute(V(id),partsAutour(p))))}
 return m}
 function courses(){const c=cfg(),st=stockPar(),L=[]
 for(const e of besoins(today(),finPeriode()).values()){const have=st.get(e.key)||0,left=Math.max(0,e.need-have),q=e.u==='pièce'?Math.ceil(left-.05):Math.ceil(left),pk=e.u!=='pièce'&&PAQUETS[e.n],k='chk:'+slug(e.key)
@@ -332,6 +357,9 @@ out.push(t.slice(p,m.index),{txt,sec,max:m[2]?val(m[2])*k:0});p=m.index+txt.leng
 out.push(t.slice(p));return out.filter(x=>x!=='')}
 const phrases=t=>t.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«])/).filter(Boolean)
 const VAGUE=/^(cuit|cuits|frais|fraiche|crue|decortiquee|naturel|ferme|sec|seche|fume|hache|emince|moulue|brut|blanc|blancs|rouge|rouges|noir|noirs|vert|verte|verts|vertes|nature|neutre|filet|haut|cuisse|morceaux|poeler|confit|doux|corail|fraiche|desosse|griller|braiser|mijoter|liquide|the|pour|provence)$/
+// Le texte désigne l'ingrédient autrement : « les blancs », « les agrumes », « les épices »…
+const ALLUSIONS=[[/^oeuf/,/ blancs| jaunes|mollet/],[/biscuit|speculoos|petits-beurre/,/biscuit/],[/^(farine|levure|sucre)/,/poudres|poudre de/],[/^(the|rooibos|verveine)/,/infus/],[/^(citron|orange|pamplemousse)/,/agrume|zeste/],[/^(sucre|miel|sirop)/,/sucrer|produit sucre|le sucre/],[/^(poivre|cannelle|cardamome|cumin|paprika|curry|muscade|piment|gingembre|curcuma)/,/epices/],[/^(persil|menthe|basilic|coriandre|aneth|estragon|ciboulette|sauge|romarin|thym)/,/herbes/],[/^eau gazeuse|^tonic|^limonade|^prosecco|^cremant/,/bulles|eau gazeuse/],[/^(comte|emmental|feta|parmesan|cheddar)/,/fromages? /],[/^pate a pizza/,/la pate/]]
+const sousEntendu=(n,t)=>/^huile/.test(n)||VIANDE.test(n)&&/viande|steaks/.test(t)||t.includes(n.replace(/ \(.*|s$/g,''))||ALLUSIONS.some(([a,b])=>a.test(n)&&b.test(t))
 function utilises(t,r){const s=' '+norm(t).replace(/[^a-z]+/g,' ')+' '
 return r.items.filter(i=>{const n=norm(i.n)
 if(n==='pomme')return / pommes? (?!de terre)/.test(s);if(n==='pomme de terre')return / pommes? de terre| pommes? grenaille/.test(s)

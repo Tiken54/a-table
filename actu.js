@@ -26,7 +26,7 @@ return {plein:L.filter(a),arrive:L.filter(n=>a(n)&&!SAISON[n].includes(p)),finit
 /* ---------- Fêtes et grandes occasions ---------- */
 function paques(y){const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return y+'-'+pad(n/31|0)+'-'+pad(n%31+1)}
 const NOUVEL_AN_LUNAIRE={2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-03'}
-const FETES=[['Réveillon de Noël',y=>y+'-12-24',21,'Une table de fête sans y passer la journée.',/magret|canard|saumon fume|saint-jacques|crevettes poelees|filet mignon en croute|saumon en croute|saltimbocca|sole meuniere|cassis|safran|gigot|veau saute/],
+const FETES=[['Réveillon de Noël',y=>y+'-12-24',21,'Une table de fête sans y passer la journée.',/magret|canard|saumon fume|saint-jacques|crevettes poelees|filet mignon en croute|saumon en croute|saltimbocca|sole meuniere|cassis|safran|gigot|veau saute|truffes|pavlova|aux marrons|vin chaud|gougeres/],
 ['Réveillon du Nouvel An',y=>y+'-12-31',7,'De quoi finir l’année en beauté, en moins d’une heure.',/magret|canard|saumon fume|crevettes poelees|filet mignon|saltimbocca|sole meuniere|cassis|safran|moules a la creme|bavette au beurre/],
 ['Nouvel an lunaire',y=>NOUVEL_AN_LUNAIRE[y],14,'Nouilles longues, poisson et plats à partager.',/nouilles|vermicelles|vapeur|rouleaux|bibimbap|bulgogi|mapo|aigre-doux|riz saute|congee/],
 ['Chandeleur',y=>y+'-02-02',10,'Le jour des crêpes, version dîner.',/crepe|galettes (de sarrasin|bretonnes)/],
