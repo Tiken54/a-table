@@ -106,7 +106,7 @@ return ['Je n’en veux pas',`<div class="qui">${dessin(r)}<b>${esc(r.name)}</b>
 ${Object.entries(dg.sel).map(([n,v])=>{const po=portees(n);return po.length<2?'':`<section><h3>${esc(nomNu({n}))} : jusqu’où ?</h3><div class="portees" role="radiogroup" aria-label="Étendue">${po.map(p=>B(`<span class="grow">${p===n?esc(nomNu({n}))+' seulement':esc(p)}${p===n?'':`<small>aussi ${esc(exemples(p,n))}</small>`}</span><small>${nbR(nbAvec(p))}</small>`,'dgPor',n+'|'+p,'',`role="radio" aria-checked="${p===v}"`)).join('')}</div></section>`}).join('')}${suite}
 ${L.length?'':`<section><h2>Ou juste ce plat</h2><div class="stack" style="margin-top:12px">${dg.k?B(ic('swap')+'<span class="grow">Pas cette fois<small>Un autre plat prend sa place</small></span>','dgPlat','0','pick wide'):''}${B(ic('ban')+'<span class="grow">Plus jamais ce plat<small>Il sort des idées et des menus prévus</small></span>','dgPlat','1','pick wide')}</div></section>`}${pied}`]}
 A.dgMode=m=>{dg.mode=m;majFeuille()}
-A.dgOK=()=>{const[u,m]=bloquer([...new Set(Object.values(dg.sel))],dg.mode==='strict'?-2:-1);finDegage();toast(m,u)}
+A.dgOK=()=>{const[u,m]=bloquer([...new Set(Object.values(dg.sel))],dg.mode==='strict'?-2:-1);finDegage();reprendG();toast(m,u)}
 
 /* ---------- Fiche recette ---------- */
 const eton=(r,i)=>`<div class="stars row" style="gap:0">${[1,2,3,4,5].map(n=>B(ic('star'),'note',r.id+'|'+n,i.stars>=n?'y':'',`aria-label="${n} sur 5"`)).join('')}</div>`
@@ -153,23 +153,42 @@ A.glisser=()=>{ferme();const C=creneaux();glisse={C,i:Math.max(0,C.findIndex(x=>
 function pioche(){const x=glisse.C[glisse.i];if(x)glisse.L=suggestions(x.d,x.s,40,[...glisse.vus]).slice(0,25)}
 function finG(){glisse=null;document.body.classList.remove('cooking');$('glisse').hidden=true;$('glisse').innerHTML='';rendre()}
 A.finG=finG
-function dessineG(){const g=glisse,x=g.C[g.i],L=g.L,r=L[0]
-const tete=`<div class="ctop">${IB('x','finG','','Fermer','ghost')}<div class="grow" style="text-align:center">${x?'Pour '+quand(x).toLowerCase():'C’est tout bon'}</div>${x?B('Passer','sauteG','','ghost'):'<span style="width:46px"></span>'}</div>`
+const ficheG=(r,k)=>`<article class="gc${k?' der':''}" ${k?'aria-hidden="true"':'id="gc"'}><div class="nappe"><span class="assiette">${FOURCHETTE}${dessin(r)}${COUTEAU}</span></div><div class="gt"><h2>${esc(r.name)}</h2><p>${r.time} min, ${eur(prix(r,1))} par personne${r.rempl?', adapté pour vous':''}</p><p class="sub">${esc(r.items.filter(i=>!cfg().basiques.includes(i.n)).slice(0,7).map(nomNu).join(', '))}</p></div><span class="oui">Au menu</span><span class="nonn">Pas envie</span></article>`
+const titreG=x=>x?'Pour '+quand(x).toLowerCase():'C’est tout bon'
+function dessineG(){const g=glisse;if(!g)return;const x=g.C[g.i],L=g.L,r=L[0]
+const tete=`<div class="ctop">${IB('x','finG','','Fermer','ghost')}<div class="grow" id="gq" style="text-align:center">${titreG(x)}</div>${x?B('Passer','sauteG','','ghost'):'<span style="width:46px"></span>'}</div>`
 if(!x||!r){$('glisse').innerHTML=tete+`<div class="gfin"><h2>${g.gardes?`${g.gardes} repas choisi${s1(g.gardes)}`:x?'Plus d’idées pour ce repas':'Tous les repas sont déjà fixés'}</h2><p>${g.gardes?'Vos courses sont à jour.':x?'Élargissez le temps de cuisine dans les réglages, ou revoyez la liste noire.':'Déverrouillez un repas dans les menus pour le changer.'}</p>${B('Voir mes menus','menusG','','go')}</div>`;return}
-const fiche=(r,k)=>`<article class="gc" ${k?'aria-hidden="true"':'id="gc"'} style="--k:${k}"><div class="nappe"><span class="assiette">${FOURCHETTE}${dessin(r)}${COUTEAU}</span></div><div class="gt"><h2>${esc(r.name)}</h2><p>${r.time} min, ${eur(prix(r,1))} par personne${r.rempl?', adapté pour vous':''}</p><p class="sub">${esc(r.items.filter(i=>!cfg().basiques.includes(i.n)).slice(0,7).map(nomNu).join(', '))}</p></div><span class="oui">Au menu</span><span class="nonn">Pas envie</span></article>`
-$('glisse').innerHTML=tete+`<div class="gpile">${L.slice(0,2).map(fiche).reverse().join('')}</div><div class="gb">${B(ic('x'),'nonG','','rond','aria-label="Pas envie"')}${B(ic('ban'),'banG','','rond pt','aria-label="Je n’en veux pas, choisir un aliment à bannir"')}${B(ic('livre'),'voirG','','rond pt','aria-label="Voir la recette"')}${B(ic('coeur'),'ouiG','','rond go','aria-label="Mettre au menu"')}</div>`}
-function part(sens,fn){const e=$('gc');if(!e)return fn();e.style.transition='transform .22s ease-in,opacity .22s';e.style.transform=`translateX(${sens*120}%) rotate(${sens*14}deg)`;e.style.opacity=0;setTimeout(fn,matchMedia('(prefers-reduced-motion:reduce)').matches?0:190)}
-A.ouiG=()=>part(1,()=>{const g=glisse;if(!g)return;const x=g.C[g.i],r=g.L[0];act(()=>{put(mk(x.d,x.s),{id:r.id,p:x.m?.p||cfg().people,wish:true,lock:true});put('env:'+r.id,{v:1})});g.vus.add(r.id);g.gardes++;g.i++;pioche();dessineG()})
-A.nonG=()=>part(-1,()=>{const g=glisse;if(!g)return;const r=g.L.shift();g.vus.add(r.id);act(()=>put('env:'+r.id,{v:-1}));if(!g.L.length)pioche();dessineG()})
+$('glisse').innerHTML=tete+`<div class="gpile">${L[1]?ficheG(L[1],1):''}${ficheG(r,0)}</div><div class="gb">${B(ic('x'),'nonG','','rond','aria-label="Pas envie"')}${B(ic('ban'),'banG','','rond pt','aria-label="Je n’en veux pas, choisir un aliment à bannir"')}${B(ic('livre'),'voirG','','rond pt','aria-label="Voir la recette"')}${B(ic('coeur'),'ouiG','','rond go','aria-label="Mettre au menu"')}</div>`}
+// La carte part seule pendant que la suivante est déjà en main ; calculs et enregistrement attendent la fin du geste.
+function lancerG(sens,dx=0){const g=glisse,e=$('gc');if(!g||!e||!g.L.length)return
+const r=g.L.shift(),x=g.C[g.i];g.vus.add(r.id)
+e.removeAttribute('id');e.classList.add('part');const fin=()=>e.remove()
+if(e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)e.animate([{transform:`translate3d(${dx}px,0,0) rotate(${dx/22}deg)`,opacity:1},{transform:`translate3d(${sens*130}%,0,0) rotate(${sens*16}deg)`,opacity:.2}],{duration:260,easing:'cubic-bezier(.3,.1,.6,1)'}).onfinish=fin;else fin()
+if(sens>0){g.gardes++;g.i++;$('gq').textContent=titreG(g.C[g.i])}
+const n=document.querySelector('.gc.der');if(n&&g.C[g.i]){n.id='gc';n.classList.remove('der');n.removeAttribute('aria-hidden')}
+setTimeout(()=>{act(()=>{if(sens>0)put(mk(x.d,x.s),{id:r.id,p:x.m?.p||cfg().people,wish:true,lock:true});put('env:'+r.id,{v:sens})})
+if(glisse!==g)return
+if(!n||!g.C[g.i]){if(!g.L.length&&g.C[g.i])pioche();dessineG();return}
+const z=document.querySelector('.gpile'),tete=g.L[0]
+if(sens>0||g.L.length<3){pioche();g.L=[tete,...g.L.filter(y=>y.id!==tete.id)]}
+if(z&&g.L[1]&&!z.querySelector('.der'))z.insertAdjacentHTML('afterbegin',ficheG(g.L[1],1))},280)}
+A.ouiG=()=>lancerG(1);A.nonG=()=>lancerG(-1)
 A.sauteG=()=>{glisse.i++;pioche();dessineG()}
-A.voirG=()=>A.recette(glisse.L[0].id)
-A.banG=()=>A.degage(String(glisse.L[0].id))
+A.voirG=()=>{if(glisse.L[0])A.recette(glisse.L[0].id)}
+A.banG=()=>{if(glisse.L[0])A.degage(String(glisse.L[0].id))}
 A.menusG=()=>{finG();lun=lundi(today());va('semaine')}
-{let d=null;const z=$('glisse')
-z.addEventListener('pointerdown',e=>{const c=e.target.closest('#gc');if(!c)return;d={x:e.clientX,y:e.clientY,c,dx:0};c.setPointerCapture(e.pointerId)})
-z.addEventListener('pointermove',e=>{if(!d)return;d.dx=e.clientX-d.x;d.c.style.transition='none';d.c.style.transform=`translateX(${d.dx}px) rotate(${d.dx/22}deg)`;d.c.style.setProperty('--o',Math.max(0,Math.min(1,d.dx/110)));d.c.style.setProperty('--n',Math.max(0,Math.min(1,-d.dx/110)))})
-const fin=()=>{if(!d)return;const{dx,c}=d;d=null;if(dx>100)A.ouiG();else if(dx<-100)A.nonG();else{c.style.transition='transform .2s';c.style.transform='';c.style.setProperty('--o',0);c.style.setProperty('--n',0)}}
+const reprendG=()=>{if(glisse){pioche();dessineG()}}
+{let d=null,im=0;const z=$('glisse'),peins=()=>{im=0;if(!d)return;const{c,dx}=d;c.style.transform=`translate3d(${dx}px,0,0) rotate(${dx/22}deg)`;d.o.style.opacity=Math.max(0,Math.min(1,dx/90));d.n.style.opacity=Math.max(0,Math.min(1,-dx/90))}
+z.addEventListener('pointerdown',e=>{const c=e.target.closest('#gc');if(!c||d)return;d={x:e.clientX,t:e.timeStamp,c,dx:0,o:c.querySelector('.oui'),n:c.querySelector('.nonn')};c.classList.add('main');try{c.setPointerCapture(e.pointerId)}catch{}})
+z.addEventListener('pointermove',e=>{if(!d)return;d.dx=e.clientX-d.x;if(!im)im=requestAnimationFrame(peins)})
+const fin=e=>{if(!d)return;const{dx,c,t,o,n}=d,v=Math.abs(dx)/Math.max(1,e.timeStamp-t);d=null;c.classList.remove('main');if(e.type==='pointerup'&&(Math.abs(dx)>90||Math.abs(dx)>35&&v>.5))lancerG(Math.sign(dx),dx);else{c.style.transform='';o.style.opacity=n.style.opacity=0}}
 z.addEventListener('pointerup',fin);z.addEventListener('pointercancel',fin)}
+// À la souris, les rangées de plats se tirent comme au doigt.
+{let r=null;const rail=e=>e.target.closest?.('.rail,.couverts,.chips')
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;const c=rail(e);if(c&&c.scrollWidth>c.clientWidth+4)r={c,x:e.clientX,s:c.scrollLeft,b:0}})
+document.addEventListener('pointermove',e=>{if(!r)return;const dx=e.clientX-r.x;if(!r.b&&Math.abs(dx)<6)return;if(!r.b){r.b=1;r.c.classList.add('tire')}r.c.scrollLeft=r.s-dx})
+const lache=()=>{if(!r)return;const x=r;r=null;if(x.b){x.c.classList.remove('tire');const stop=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,{capture:true}),60)}}
+document.addEventListener('pointerup',lache);document.addEventListener('pointercancel',lache);document.addEventListener('dragstart',e=>{if(r)e.preventDefault()},true)}
 document.addEventListener('keydown',e=>{if(!glisse||pile.length)return;if(e.key==='ArrowRight')A.ouiG();if(e.key==='ArrowLeft')A.nonG();if(e.key==='Escape')finG()})
 document.addEventListener('submit',e=>{if(e.target.id==='fScan')produit($('scN').value)})
 document.addEventListener('change',e=>{const n=e.target.dataset.sub;if(n!==undefined){const v=e.target.value;idees=null;toast(v==='*'?'L’appli choisit selon le plat':v?`${nomNu({n})} : remplacé par ${nomBas(v)}`:`${nomNu({n})} : on s’en passe`,act(()=>put('sub:'+n,v==='*'?null:v)))}})

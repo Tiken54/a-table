@@ -83,7 +83,9 @@ section+section,.panel+.panel{margin-top:16px}
 .acc .nappe{margin-inline:-16px;padding:20px 0 18px;overflow:hidden}
 .couverts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:max(12px,calc(50% - 150px));gap:14px}
 .couverts::-webkit-scrollbar{display:none}
-.couvert{flex:none;width:300px;scroll-snap-align:center}
+.couvert{flex:none;width:300px;scroll-snap-align:center;will-change:transform}
+.rail,.couverts,.chips{-webkit-overflow-scrolling:touch}.tire{scroll-snap-type:none!important;cursor:grabbing;user-select:none}.tire *{pointer-events:none}.rail .carte{contain:layout paint}
+@media(hover:hover){.rail,.couverts{cursor:grab}}
 .poser{flex-direction:column;width:100%;background:none;padding:0;gap:0}
 .carton{background:var(--papier);color:var(--encre);border-radius:4px;padding:10px 14px 11px;width:264px;margin-top:-16px;position:relative;box-shadow:0 5px 12px #0004;display:flex;flex-direction:column;gap:3px;text-align:center}
 .carton b{font:400 19px/1.16 var(--titre)}.carton small{color:var(--encre2);font-weight:500;font-size:14px}.carton i{color:#2c6b2b}
@@ -198,7 +200,7 @@ p.alerte{background:var(--warn-ban);border-radius:10px;padding:12px 14px}p.alert
 @media(min-width:1000px){.chips{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
 #tri{width:auto;min-height:42px;padding-block:5px;flex:none;font-size:15px}
 .duoB{margin-top:16px}
-.coll{margin-top:30px!important}
+.coll{margin-top:30px!important;content-visibility:auto;contain-intrinsic-size:auto 330px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:14px}
 @media(min-width:640px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}.rail .carte{width:184px}}
@@ -295,11 +297,13 @@ body.cooking #timers{bottom:auto;top:calc(64px + env(safe-area-inset-top));left:
 .cfoot{display:flex;gap:10px;padding:10px 14px 14px;background:var(--card)}.cfoot button{min-height:66px;font-size:19px}.cfoot .go{flex:2.2}.cfoot button:first-child{flex:1}
 @media(max-width:380px){.ctop .btxt{display:none}}
 .gpile{flex:1;position:relative;margin:6px 16px 0;max-width:440px;width:calc(100% - 32px);align-self:center}
-.gc{position:absolute;inset:0;background:var(--papier);color:var(--encre);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);touch-action:pan-y;user-select:none;cursor:grab;transform:translateY(calc(var(--k)*10px)) scale(calc(1 - var(--k)*.04))}
+.gc{position:absolute;inset:0;background:var(--papier);color:var(--encre);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform;transform:translate3d(0,0,0);transition:transform .2s;backface-visibility:hidden;contain:paint}
+.gc.main{transition:none;cursor:grabbing}.gc.der{transform:translate3d(0,10px,0) scale(.96)}.gc.part{pointer-events:none;z-index:3;transition:none}
+.gc svg{pointer-events:none;filter:none!important}
 .gc .nappe{flex:1;display:grid;place-items:center;min-height:0}.gc .assiette svg.art{width:min(58vw,34dvh,270px);height:auto}
 .gt{padding:18px 20px 22px}.gt>*+*{margin-top:7px}.gt h2{font-size:26px}.gt .sub{color:var(--encre2);font-size:15px}
-.oui,.nonn{position:absolute;top:24px;font:400 26px/1 var(--titre);padding:10px 14px;border-radius:8px;opacity:var(--o,0)}
-.oui{left:20px;background:#2c6b2b;color:#fff8e0;transform:rotate(-10deg)}.nonn{right:20px;background:#b32a1f;color:#fff1ea;transform:rotate(10deg);opacity:var(--n,0)}
+.oui,.nonn{position:absolute;top:24px;font:400 26px/1 var(--titre);padding:10px 14px;border-radius:8px;opacity:0}
+.oui{left:20px;background:#2c6b2b;color:#fff8e0;transform:rotate(-10deg)}.nonn{right:20px;background:#b32a1f;color:#fff1ea;transform:rotate(10deg)}
 .gb{display:flex;justify-content:center;align-items:center;gap:16px;padding:18px 0 22px}
 .rond{width:66px;height:66px;border-radius:50%;padding:0}.rond svg.i{width:30px;height:30px}.rond.pt{width:52px;height:52px}.rond.pt svg.i{width:23px;height:23px}
 .gfin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px}

@@ -40,7 +40,7 @@ const n=courses().filter(x=>x.left&&!x.basique&&!x.fait).length
 $('nav').innerHTML=`<div class="brand serif">À table&nbsp;!</div>`+ONGLETS.map(([k,l])=>B(ic(k)+l+(k==='courses'&&n?`<b>${n}</b>`:''),'va',k,k==='recettes'?'mil':'',ui.tab===k?'aria-current="page"':'')).join('')
 $('app').innerHTML=(stockageOK?'':'<p class="warn">Ce navigateur bloque l’enregistrement : vos menus seront perdus en fermant la page.</p>')+VUE[ui.tab]()}
 const VUE={}
-onChange=()=>{const f=document.activeElement?.id;rendre();if(pile.length)majFeuille();if(f&&$(f)&&f!=='q')$(f).focus();Sync.bientot()}
+onChange=()=>{if(glisse){if(pile.length)majFeuille();Sync.bientot();return}const f=document.activeElement?.id;rendre();if(pile.length)majFeuille();if(f&&$(f)&&f!=='q')$(f).focus();Sync.bientot()}
 const boutonNoir=()=>{const n=cfg().ex.length;return B(ic('ban')+(n?`<b>${n}</b>`:''),'va','noire','ico noirb'+(ui.tab==='noire'?' ici':''),`aria-label="Liste noire, ${n} aliment${n>1?'s':''}" title="Liste noire"`)}
 const titreP=(t,x='')=>`<div class="top">${/Retour/.test(x)?x:''}<h1>${t}</h1>${/Retour/.test(x)?'':x}${boutonNoir()}${IB('regl','reglages','','Réglages','ghost')}</div>`
 const heure=(h,min)=>{const[a,b]=h.split(':').map(Number),t=(a*60+b-min+1440)%1440;return (t/60|0)+' h '+pad(t%60)}
@@ -150,8 +150,8 @@ A.dgIng=n=>{n in dg.sel?delete dg.sel[n]:dg.sel[n]=porteeParDefaut(n);majFeuille
 A.dgPor=x=>{const i=x.indexOf('|');dg.sel[x.slice(0,i)]=x.slice(i+1);majFeuille()}
 // Revient à la fiche d'où l'on vient si elle a encore un sens, sinon à la page.
 function finDegage(){pile.pop();while(pile.length&&!pile.at(-1).reste)pile.pop();pile.length?majFeuille(true):ferme()}
-A.dgPlat=x=>{const{id,k}=dg;let v;const u=act(()=>{if(x==='1'){setInfo(id,{hidden:true,fav:false});v=remplacer(aVenir((r,m)=>m.id===id))}else{const{d,s}=sl(k);v=remplacer([{d,s,m:repas(d,s)}])}})
-const n=k&&repas(...Object.values(sl(k)));finDegage();toast(estPlat(n)&&n.id!==id?'À la place : '+V(n.id).name:x==='1'?'Ce plat ne sera plus proposé':bilanR(v),u)}
+A.dgPlat=x=>{const{id,k}=dg;let v;const u=act(()=>{if(x==='1'){setInfo(id,{hidden:true,fav:false});if(glisse)glisse.vus.add(id);v=remplacer(aVenir((r,m)=>m.id===id))}else{const{d,s}=sl(k);v=remplacer([{d,s,m:repas(d,s)}])}})
+const n=k&&repas(...Object.values(sl(k)));finDegage();reprendG();toast(estPlat(n)&&n.id!==id?'À la place : '+V(n.id).name:x==='1'?'Ce plat ne sera plus proposé':bilanR(v),u)}
 // Choisir ou changer un plat
 A.changer=k=>{const{d,s}=sl(k),act0=repas(d,s),L=suggestions(d,s,10,act0?[act0.id]:[]);let q=''
 A._listeQ=v=>{q=v;$('choix').innerHTML=liste()}
