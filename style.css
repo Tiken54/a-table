@@ -65,7 +65,8 @@ section+section,.panel+.panel{margin-top:16px}
 .hero .pic svg{width:min(78%,310px);height:auto;filter:drop-shadow(0 14px 16px #0005)}
 .hero .txt{padding:14px 20px 22px}
 .hero .txt>*+*{margin-top:12px}
-.hero .go{font-size:18px;min-height:56px;flex:1}
+.hero .go{font-size:18px;min-height:56px;flex:1 0 100%}
+@media(min-width:900px){.hero .go{flex:1}}
 @media(min-width:640px){.hero{grid-template-columns:1fr 1.15fr;align-items:center}.hero .pic{padding:20px;max-height:none}.hero .pic svg{width:100%;max-width:340px}.hero .txt{padding:28px 28px 28px 8px}}
 .lines>*{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);width:100%}
 .lines>*:last-child{border:0;padding-bottom:0}
@@ -135,6 +136,28 @@ section+section,.panel+.panel{margin-top:16px}
 .dish em{font-style:normal;color:var(--leaf);font-size:13.5px}
 @media(min-width:640px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1050px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}.chips{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
+
+/* Blocages */
+.carte{position:relative;display:flex}.carte .dish{flex:1}
+.jeter{position:absolute;top:4px;left:4px;color:var(--soft)}
+.jeter svg.i{width:20px;height:20px}
+.ko{color:var(--main)!important;font-weight:600!important}
+.chips.tas{flex-wrap:wrap;margin-inline:0;padding-inline:0;overflow:visible}
+.chips .non[aria-pressed=true]{background:var(--main);color:var(--on-main);text-decoration:line-through}
+.chips .bl{background:var(--card2)}.chips .bl svg{width:16px;height:16px}
+.deja{display:inline-flex;align-items:center;min-height:42px;padding:6px 15px;color:var(--soft);font-size:15px;border:1.5px dashed var(--line);border-radius:21px}
+.panel .chips button{background:var(--card2)}.panel .chips button[aria-pressed=true]{background:var(--leaf)}
+.qui{display:flex;align-items:center;gap:14px;font-size:18px;line-height:1.25}.qui svg{width:72px;height:72px;flex:none}
+.portees{display:grid;margin-top:8px}
+.portees button{background:none;justify-content:flex-start;text-align:left;border-radius:0;padding:10px 0;border-top:1px solid var(--line)}
+.portees button:first-child{border:0}
+.portees button::before{content:"";box-sizing:border-box;width:22px;height:22px;flex:none;border:2px solid var(--soft);border-radius:50%}
+.portees button[aria-checked=true]::before{border:7px solid var(--main)}
+.portees small{font-weight:500}.portees .grow small{display:block;margin-top:2px}
+.foot.col{flex-direction:column;border-top:1px solid var(--line)}.foot.col>*{flex:none}
+.warn .ghost{color:inherit;text-decoration:underline}
+
+.hero .row>button:not(.go):not(.on),.rhead .row.wrap>button:not(.go):not(.on){background:var(--card)}
 
 /* Fenêtres */
 dialog{border:0;color:inherit;background:var(--bg);padding:0;width:100%;max-width:100%;margin:auto 0 0;max-height:94dvh;border-radius:24px 24px 0 0;box-shadow:var(--shadow)}
