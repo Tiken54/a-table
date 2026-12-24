@@ -266,7 +266,7 @@ return ['Réglages',`<div class="seg">${B('Sombre','mode','sombre','',`aria-pres
 <label class="f">Budget par semaine en euros<input id="cB" type="number" inputmode="decimal" min="0" data-cfg="budget" value="${c.budget||''}" placeholder="Pas de limite"></label>${B('Modifier les prix des ingrédients','prixS','','wide')}</section>
 <section class="panel stack"><h2>Ce qu’on ne veut pas</h2><p>${ex.length?'Jamais : '+esc(ex.map(nomGout).join(', '))+'.':'La liste noire est vide.'}${ca.length?` ${ca.length} plat${s1(ca.length)} écarté${s1(ca.length)}.`:''}${ai.length?' On adore : '+esc(ai.join(', '))+'.':''}</p>${B(ic('ban')+'Ouvrir la liste noire','bloques','','wide')}${B('Basiques toujours au placard','basiques','','wide')}</section>
 <section class="panel stack"><h2>Téléphone et ordinateur</h2><p>${Sync.etat()}</p>${B('Passer mes données sur un autre appareil','transfert','','wide')}</section>
-${installee()?'':B('Installer l’appli sur cet appareil','installer','','wide')}<div style="height:10px"></div>${B('Aide-mémoire de cuisine','memo','','wide')}`]})
+${installee()?'':B('Installer l’appli sur cet appareil','installer','','wide')}<section class="panel stack" style="margin-top:16px"><h2>Fluidité</h2><label class="row between"><span class="grow"><b>Mode léger</b><br><small>Sans ombres ni rotation, pour les appareils lents</small></span><input type="checkbox" data-leger ${leger()?'checked':''}></label>${B('Tester la fluidité','fluidite','','wide')}</section><div style="height:10px"></div>${B('Aide-mémoire de cuisine','memo','','wide')}`]})
 A.mode=m=>{ui.mode=m;document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').content=m==='clair'?'#c6d5f0':'#141d38';saveUI();majFeuille()}
 A.cfgN=x=>{const[k,,mi,mx,n]=x.split('|');act(()=>setCfg({[k]:Math.max(+mi,Math.min(+mx,cfg()[k]+ +n))}))}
 A.slot=i=>act(()=>{const s=cfg().slots;setCfg({slots:s.includes(+i)?s.filter(x=>x!==+i):[...s,+i].sort((a,b)=>a-b)})})
@@ -408,6 +408,7 @@ if(t.form?.id==='fR'&&t.name){brouillon[t.name]=t.value;if(!brouillon.id)try{loc
 document.addEventListener('change',e=>{const t=e.target,s=t.dataset
 if(s.chk){const x=courses().find(x=>x.key===s.chk);act(()=>put(x.k,t.checked?{q:x.left}:null))}
 else if(s.xchk)act(()=>put('x:'+s.xchk,{...get('x:'+s.xchk),ok:t.checked}))
+else if('leger'in s)A.leger()
 else if('tri'in s){filtre.tri=t.value;majG()}
 else if(s.cfg){let v=t.type==='checkbox'?t.checked:t.value;if(['time','timeWe','budget'].includes(s.cfg))v=Math.max(0,+v||0);if(['lunch','dinner'].includes(s.cfg)&&!v)return;act(()=>setCfg({[s.cfg]:v}))}
 else if(s.bas)act(()=>{const b=cfg().basiques;setCfg({basiques:t.checked?[...b,s.bas]:b.filter(x=>x!==s.bas)})})

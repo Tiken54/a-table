@@ -32,6 +32,7 @@ saucisse:(c,_,x,y,t)=>`<g transform="rotate(${t%60-30} ${x} ${y})"><rect x="${x-
 oeuf:(c,d,x,y)=>`<path d="M${x-12} ${y}c-1-9 8-13 14-11s12 6 10 13-9 9-15 8-8-3-9-10z" fill="${c}"/><circle cx="${x}" cy="${y}" r="5" fill="${d}"/><circle cx="${x-1.6}" cy="${y-1.6}" r="1.4" fill="#fff9"/>`,
 crevette:(c,_,x,y,t)=>`<g transform="rotate(${t*2} ${x} ${y})" fill="none" stroke-linecap="round"><path d="M${x-6} ${+y+4}a7 7 0 1 1 12 1" stroke="${c}" stroke-width="5.4"/><path d="M${x-5} ${y-1}l3 1M${x} ${y-5}v3M${+x+5} ${y-1}l-3 1" stroke="#fff8" stroke-width="1.2"/></g>`,
 moule:(c,d,x,y,t)=>`<g transform="rotate(${t*2} ${x} ${y})"><path d="M${x-10} ${y}q9-10 20 0-9 10-20 0z" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="5" ry="2.8" fill="${d}"/></g>`}
+const enImage=(svg,c)=>`<img class="${c}" src="${URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))}" alt="" decoding="async" draggable="false">`
 const _art=new Map()
 function dessin(r){if(!r)return ''
 if(_art.has(r.id))return _art.get(r.id)
@@ -68,7 +69,8 @@ L.sort((a,b)=>GROS.test(a[1])-GROS.test(b[1])*1)
 let i=0;place(L.length,60,60,rr,(x,y,t)=>{const v=L[i++];o+=FORMES[v[1]](v[2],v[3],p1(x),p1(y),t)})
 if(forme==='plat')place(16,60,60,38,(x,y)=>o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.5+rnd()*2)}" fill="#a8581f88"/>`)}
 if(items.some(n=>HERBE.test(n)))place(13,60,60,34,(x,y,t)=>o+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="2.9" ry="1.3" fill="#3f8a3a" transform="rotate(${t} ${f(x)} ${f(y)})"/>`)
-const s=`<svg class="art" viewBox="0 0 120 120" aria-hidden="true">${o}</svg>`
+const ombre=forme==='plat'?'<rect x="8" y="22" width="104" height="88" rx="20" fill="#000" opacity=".28"/>':'<circle cx="60" cy="65" r="55" fill="#000" opacity=".28"/>'
+const s=enImage(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="-2 -2 124 124">${ombre}${o}</svg>`,'art')
 _art.set(r.id,s);return s}
 
 /* ---------- Un aliment seul, pour la liste noire et le fil ---------- */
@@ -93,6 +95,6 @@ if(s)o=SEUL[s[1]](TEINTE(k))
 else if(v&&FORMES[v[1]]){const z=ECH[v[1]]||1.6,f=FORMES[v[1]];o=v[1]==='bille'||v[1]==='anneau'||v[1]==='tige'?`<g transform="translate(24 24) scale(1.7)">${[[-6,-5],[6,-4],[0,5]].map(([x,y],i)=>f(v[2],v[3],x,y,i*40+20)).join('')}</g>`:`<g transform="translate(24 24) scale(${z})">${f(v[2],v[3],0,v[1]==='fleur'?-1:0,v[1]==='steak'||v[1]==='filet'?25:v[1]==='saucisse'?10:30)}</g>`}
 else if(v)o=`<path d="M6 24h36c0 11-8 17-18 17S6 35 6 24z" fill="#7f93c9"/><ellipse cx="24" cy="24" rx="18" ry="7" fill="${v[2]}"/><path d="M12 23q6-4 12 0t12 0M14 26q5-3 10 0t9 0" stroke="#0003" stroke-width="1.6" fill="none"/>`
 else o=SEUL.bocal(BOCAL(k))
-o=`<svg class="vig" viewBox="0 0 48 48" aria-hidden="true">${o}</svg>`;_vig.set(n,o);return o}
+o=enImage(`<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48">${o}</svg>`,'vig');_vig.set(n,o);return o}
 const FOURCHETTE='<svg class="couteau" viewBox="0 0 20 120" aria-hidden="true"><path d="M4 6v26c0 7 3 9 4 10v66a2.5 2.5 0 0 0 4 0V42c1-1 4-3 4-10V6M8 6v24m4-24v24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const COUTEAU='<svg class="couteau" viewBox="0 0 20 120" aria-hidden="true"><path d="M7 6c8 8 9 32 6 56H7z" fill="currentColor"/><path d="M8 64h4v42a2 2 0 0 1-4 0z" fill="currentColor"/></svg>'

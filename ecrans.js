@@ -3,10 +3,11 @@
 let glisse=null
 
 /* ---------- Accueil ---------- */
+const VIDE_A=enImage('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120"><circle cx="60" cy="60" r="55" fill="#dfe6f7"/><circle cx="60" cy="60" r="41" fill="#cfd9f0"/></svg>','art')
 const MOMENT=()=>{const h=new Date().getHours();return h<5||h>=22?'Bonne nuit':h<11?'Bonjour':h<18?'Bon après-midi':'Bonsoir'}
 const couvert=(x,i)=>pour(x,()=>couvert_(x,i))
 const couvert_=(x,i)=>{const r=estPlat(x.m)?V(x.m.id):null,k=x.d+'|'+x.s
-return `<div class="couvert">${B(`<span class="assiette">${FOURCHETTE}${r?dessin(r):'<svg class="art" viewBox="0 0 120 120"><circle cx="60" cy="60" r="55" fill="#dfe6f7"/><circle cx="60" cy="60" r="41" fill="#cfd9f0"/></svg>'}${COUTEAU}</span><span class="carton"><small>${esc(quand(x).replace(/^./,c=>c.toUpperCase()))}</small><b>${esc(titre(x.m))}</b>${r?`<small>${r.time} min, ${quiMange(x)}${r.rempl?' <i>adapté</i>':''}</small>`:''}</span>`,'repas',k,'poser')}
+return `<div class="couvert">${B(`<span class="assiette">${FOURCHETTE}${r?dessin(r):VIDE_A}${COUTEAU}</span><span class="carton"><small>${esc(quand(x).replace(/^./,c=>c.toUpperCase()))}</small><b>${esc(titre(x.m))}</b>${r?`<small>${r.time} min, ${quiMange(x)}${r.rempl?' <i>adapté</i>':''}</small>`:''}</span>`,'repas',k,'poser')}
 ${i?'':`<div class="row">${r?B(ic('feu')+(ui.cook?.rid===r.id?'Reprendre':'Cuisiner'),'cuisine',r.id+'|'+k,'go grow'):B('C’est fait','fait',k,'go grow')}${IB('swap','changer',k,'Changer de plat')}${r?IB('ban','degage',r.id+'|'+k,'Je n’en veux pas'):''}</div>`}</div>`}
 function addition(){const c=cfg(),t=today(),l=lundi(t),b=bilan(l),n=bilan(plus(l,7)),w=get('sem:'+l,{}),C=courses().filter(x=>x.left&&!x.basique&&!x.fait),cu=C.reduce((s,x)=>s+cout(x,x.left),0)
 const lig=(a,v,act,x)=>B(`<span>${a}</span><i></i><b>${v}</b>`,act,x,'lig')
@@ -30,7 +31,7 @@ for(const[id,v]of all('vote:'))if(v.d>=t&&Object.keys(v.v).length)L.push(B(ic('v
 if(!gens().length&&c.people>1)L.push(B(ic('gens')+'<span class="grow">Chacun ses goûts<br><small>Donnez un profil à chaque personne, le menu s’adapte à qui est là</small></span>','va','tablee'))
 if(install&&!installee())L.push(B(ic('plus')+'<span class="grow">Installer À table ! sur cet appareil</span>','installer'))
 return titreP('À table&nbsp;!')+`<p class="salut">${MOMENT()}. ${jour(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}.</p>
-<div class="acc"><section class="nappe" aria-label="Les repas à venir">${S.length?`<div class="couverts">${S.map(couvert).join('')}</div>`:`<div class="vide"><span class="assiette">${FOURCHETTE}<svg class="art" viewBox="0 0 120 120"><circle cx="60" cy="60" r="55" fill="#dfe6f7"/><circle cx="60" cy="60" r="41" fill="#cfd9f0"/></svg>${COUTEAU}</span><div class="carton"><b>La table est vide</b><small>On remplit la semaine ?</small></div><div class="row">${B('Proposer la semaine','propose','','go')}${B('Choisir moi-même','glisser')}</div></div>`}</section>${addition()}</div>
+<div class="acc"><section class="nappe" aria-label="Les repas à venir">${S.length?`<div class="couverts">${S.map(couvert).join('')}</div>`:`<div class="vide"><span class="assiette">${FOURCHETTE}${VIDE_A}${COUTEAU}</span><div class="carton"><b>La table est vide</b><small>On remplit la semaine ?</small></div><div class="row">${B('Proposer la semaine','propose','','go')}${B('Choisir moi-même','glisser')}</div></div>`}</section>${addition()}</div>
 <div class="outils">${[['cartes','Glisser','glisser'],['vote','Voter','voter'],['stock','Vider le frigo','cuisineStock'],['lame','D’avance','avance'],['scan','Scanner','scan'],['monde','Passeport','va','passeport'],['gens',gens().length?'La tablée':'Qui mange ?','va','tablee'],['ban','Liste noire','va','noire']].map(([i,l,a,x])=>B(ic(i)+`<span>${l}</span>`,a,x||'')).join('')}</div>
 ${L.length?`<section class="bloc"><h2>À prévoir</h2><div class="lines">${L.join('')}</div></section>`:''}
 <section class="bloc"><div class="row between"><h2>Quoi de neuf</h2>${B('Tout lire','va','fil','ghost')}</div>${filCourt()}</section>`}
@@ -165,17 +166,17 @@ A.glisser=()=>{ferme();const C=creneaux();glisse={C,i:Math.max(0,C.findIndex(x=>
 function pioche(){const x=glisse.C[glisse.i];if(x)glisse.L=suggestions(x.d,x.s,40,[...glisse.vus]).slice(0,25)}
 function finG(){glisse=null;document.body.classList.remove('cooking');$('glisse').hidden=true;$('glisse').innerHTML='';rendre()}
 A.finG=finG
-const ficheG=(r,k)=>`<article class="gc${k?' der':''}" ${k?'aria-hidden="true"':'id="gc"'}><div class="nappe"><span class="assiette">${FOURCHETTE}${dessin(r)}${COUTEAU}</span></div><div class="gt"><h2>${esc(r.name)}</h2><p>${r.time} min, ${eur(prix(r,1))} par personne${r.rempl?', adapté pour vous':''}</p><p class="sub">${esc(r.items.filter(i=>!cfg().basiques.includes(i.n)).slice(0,7).map(nomNu).join(', '))}</p></div><span class="oui">Au menu</span><span class="nonn">Pas envie</span></article>`
+const ficheG=(r,k)=>`<article class="gc${k?' der':''}" ${k?'aria-hidden="true"':'id="gc"'}><div class="nappe"><span class="assiette">${FOURCHETTE}${dessin(r)}${COUTEAU}</span></div><div class="gt"><h2>${esc(r.name)}</h2><p>${r.time} min, ${eur(prix(r,1))} par personne${r.rempl?', adapté pour vous':''}</p><p class="sub">${esc(r.items.filter(i=>!cfg().basiques.includes(i.n)).slice(0,7).map(nomNu).join(', '))}</p></div></article>`
 const titreG=x=>x?'Pour '+quand(x).toLowerCase():'C’est tout bon'
 function dessineG(){const g=glisse;if(!g)return;const x=g.C[g.i],L=g.L,r=L[0]
 const tete=`<div class="ctop">${IB('x','finG','','Fermer','ghost')}<div class="grow" id="gq" style="text-align:center">${titreG(x)}</div>${x?B('Passer','sauteG','','ghost'):'<span style="width:46px"></span>'}</div>`
 if(!x||!r){$('glisse').innerHTML=tete+`<div class="gfin"><h2>${g.gardes?`${g.gardes} repas choisi${s1(g.gardes)}`:x?'Plus d’idées pour ce repas':'Tous les repas sont déjà fixés'}</h2><p>${g.gardes?'Vos courses sont à jour.':x?'Élargissez le temps de cuisine dans les réglages, ou revoyez la liste noire.':'Déverrouillez un repas dans les menus pour le changer.'}</p>${B('Voir mes menus','menusG','','go')}</div>`;return}
-$('glisse').innerHTML=tete+`<div class="gpile">${L[1]?ficheG(L[1],1):''}${ficheG(r,0)}</div><div class="gb">${B(ic('x'),'nonG','','rond','aria-label="Pas envie"')}${B(ic('ban'),'banG','','rond pt','aria-label="Je n’en veux pas, choisir un aliment à bannir"')}${B(ic('livre'),'voirG','','rond pt','aria-label="Voir la recette"')}${B(ic('coeur'),'ouiG','','rond go','aria-label="Mettre au menu"')}</div>`}
+$('glisse').innerHTML=tete+`<div class="gpile">${L[1]?ficheG(L[1],1):''}${ficheG(r,0)}<span class="oui">Au menu</span><span class="nonn">Pas envie</span></div><div class="gb">${B(ic('x'),'nonG','','rond','aria-label="Pas envie"')}${B(ic('ban'),'banG','','rond pt','aria-label="Je n’en veux pas, choisir un aliment à bannir"')}${B(ic('livre'),'voirG','','rond pt','aria-label="Voir la recette"')}${B(ic('coeur'),'ouiG','','rond go','aria-label="Mettre au menu"')}</div>`}
 // La carte part seule pendant que la suivante est déjà en main ; calculs et enregistrement attendent la fin du geste.
 function lancerG(sens,dx=0){const g=glisse,e=$('gc');if(!g||!e||!g.L.length)return
 const r=g.L.shift(),x=g.C[g.i];g.vus.add(r.id)
 e.removeAttribute('id');e.classList.add('part');const fin=()=>e.remove()
-if(e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)e.animate([{transform:`translate3d(${dx}px,0,0) rotate(${dx/22}deg)`,opacity:1},{transform:`translate3d(${sens*130}%,0,0) rotate(${sens*16}deg)`,opacity:.2}],{duration:260,easing:'cubic-bezier(.3,.1,.6,1)'}).onfinish=fin;else fin()
+if(e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)e.animate([{transform:`translate3d(${dx}px,0,0) ${leger()?'':`rotate(${dx/24}deg)`}`},{transform:`translate3d(${sens*130}%,0,0) ${leger()?'':`rotate(${sens*14}deg)`}`}],{duration:260,easing:'cubic-bezier(.3,.1,.6,1)'}).onfinish=fin;else fin()
 if(sens>0){g.gardes++;g.i++;$('gq').textContent=titreG(g.C[g.i])}
 const n=document.querySelector('.gc.der');if(n&&g.C[g.i]){n.id='gc';n.classList.remove('der');n.removeAttribute('aria-hidden')}
 setTimeout(()=>{act(()=>{if(sens>0){const z=garderTable(x.m);delete z.dbl;put(mk(x.d,x.s),{id:r.id,p:gens().length?partsDe(x.d,x.s,z):x.m?.p||cfg().people,...z,wish:true,lock:true})};put('env:'+r.id,{v:sens})})
@@ -190,11 +191,22 @@ A.voirG=()=>{if(glisse.L[0])A.recette(glisse.L[0].id)}
 A.banG=()=>{if(glisse.L[0])A.degage(String(glisse.L[0].id))}
 A.menusG=()=>{finG();lun=lundi(today());va('semaine')}
 const reprendG=()=>{if(glisse){pioche();dessineG()}}
-{let d=null,im=0;const z=$('glisse'),peins=()=>{im=0;if(!d)return;const{c,dx}=d;c.style.transform=`translate3d(${dx}px,0,0) rotate(${dx/22}deg)`;d.o.style.opacity=Math.max(0,Math.min(1,dx/90));d.n.style.opacity=Math.max(0,Math.min(1,-dx/90))}
-z.addEventListener('pointerdown',e=>{const c=e.target.closest('#gc');if(!c||d)return;d={x:e.clientX,t:e.timeStamp,c,dx:0,o:c.querySelector('.oui'),n:c.querySelector('.nonn')};c.classList.add('main');try{c.setPointerCapture(e.pointerId)}catch{}})
-z.addEventListener('pointermove',e=>{if(!d)return;d.dx=e.clientX-d.x;if(!im)im=requestAnimationFrame(peins)})
-const fin=e=>{if(!d)return;const{dx,c,t,o,n}=d,v=Math.abs(dx)/Math.max(1,e.timeStamp-t);d=null;c.classList.remove('main');if(e.type==='pointerup'&&(Math.abs(dx)>90||Math.abs(dx)>35&&v>.5))lancerG(Math.sign(dx),dx);else{c.style.transform='';o.style.opacity=n.style.opacity=0}}
+// Appareil lent : sans ombres ni rotation. Se décide en mesurant les gestes, ou à la main dans les réglages.
+const leger=()=>ui.leger===true||ui.leger===undefined&&ui.lent===true
+const poserLeger=()=>document.documentElement.classList.toggle('leger',leger())
+{let d=null,im=0;const z=$('glisse'),tourne=x=>leger()?'':` rotate(${x/24}deg)`,T=[];let t0=0
+const peins=t=>{im=0;if(!d)return;if(t0)T.push(t-t0);t0=t;const{c,dx}=d;c.style.transform=`translate3d(${dx}px,0,0)${tourne(dx)}`;const o=Math.max(0,Math.min(1,dx/90)),n=Math.max(0,Math.min(1,-dx/90));if(o!==d.vo)d.o.style.opacity=d.vo=o;if(n!==d.vn)d.n.style.opacity=d.vn=n;if(d.x1!==dx){d.x1=dx}}
+const juge=()=>{t0=0;if(T.length<40)return;const m=[...T].sort((a,b)=>a-b)[T.length>>1];T.length=0;if(m>26&&ui.lent!==true){ui.lent=true;saveUI();poserLeger()}}
+z.addEventListener('pointerdown',e=>{const c=e.target.closest('#gc');if(!c||d)return;d={x:e.clientX,t:e.timeStamp,c,dx:0,vo:0,vn:0,o:z.querySelector('.oui'),n:z.querySelector('.nonn')};c.classList.add('main');try{c.setPointerCapture(e.pointerId)}catch{}})
+z.addEventListener('pointermove',e=>{if(!d)return;d.dx=e.clientX-d.x;if(!im)im=requestAnimationFrame(peins)},{passive:true})
+const fin=e=>{if(!d)return;const{dx,c,t,o,n}=d,v=Math.abs(dx)/Math.max(1,e.timeStamp-t);d=null;juge();c.classList.remove('main');o.style.opacity=n.style.opacity=0;if(e.type==='pointerup'&&(Math.abs(dx)>90||Math.abs(dx)>35&&v>.5))lancerG(Math.sign(dx),dx);else c.style.transform=''}
 z.addEventListener('pointerup',fin);z.addEventListener('pointercancel',fin)}
+// Mesure réelle : une carte bouge pendant deux secondes, on compte les images.
+A.fluidite=()=>{A.glisser();const c=$('gc');if(!c)return;const T=[];let t0=0,d0=0;const pas=t=>{if(!d0)d0=t;if(t0)T.push(t-t0);t0=t;const x=Math.sin((t-d0)/260)*150;c.style.transition='none';c.style.transform=`translate3d(${x}px,0,0)${leger()?'':` rotate(${x/24}deg)`}`
+if(t-d0<2200&&glisse)requestAnimationFrame(pas);else{finG();const S=T.slice(5).sort((a,b)=>a-b),moy=Math.round(1000/(S.reduce((a,b)=>a+b,0)/S.length)),pire=Math.round(S.at(-1)),txt=`Fluidité À table ! : ${moy} images/s, pire ${pire} ms, écran ${screen.width}x${screen.height}@${devicePixelRatio}, ${navigator.hardwareConcurrency||'?'} cœurs, mode ${leger()?'léger':'normal'}, ${navigator.userAgent}`
+if(ui.leger===undefined&&moy<45){ui.lent=true;saveUI();poserLeger()}
+feuille(()=>['Fluidité',`<div class="tour"><h2>${moy} images par seconde</h2><p>${moy>=55?'Votre appareil suit parfaitement.':moy>=45?'C’est correct.':moy>=27&&moy<=32?'Pile 30 : l’économie d’énergie du téléphone bride sans doute l’affichage. Coupez-la et refaites le test.':'Votre appareil peine. Le mode léger est activé.'}</p><p class="sub">Image la plus longue : ${pire} ms</p></div>${B('Copier le résultat','copieFluide','','wide')}${B('Refaire le test','fluidite','','ghost wide')}`]);A.copieFluide=()=>copie(txt,'Résultat copié')}};requestAnimationFrame(pas)}
+A.leger=()=>{ui.leger=!leger();saveUI();poserLeger();majFeuille()}
 // À la souris, les rangées de plats se tirent comme au doigt.
 {let r=null;const rail=e=>e.target.closest?.('.rail,.couverts,.chips')
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;const c=rail(e);if(c&&c.scrollWidth>c.clientWidth+4)r={c,x:e.clientX,s:c.scrollLeft,b:0}})
@@ -207,7 +219,7 @@ document.addEventListener('change',e=>{const n=e.target.dataset.sub;if(n!==undef
 
 /* ---------- Démarrage ---------- */
 charge();chargePerso();document.documentElement.dataset.mode=ui.mode
-$('cook').style.setProperty('--z',ui.zoom)
+$('cook').style.setProperty('--z',ui.zoom);poserLeger()
 if(!(ui.tab in VUE))ui.tab='jour'
 Actu.lire();reprise();lireLien();rendre();dessineT();Sync.va()
 if(ui.cook?.ouvert)R.has(ui.cook.rid)?ouvreCuisine():(ui.cook=null)
