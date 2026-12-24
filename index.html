@@ -6,17 +6,15 @@
 <title>À table !</title>
 <meta name="description" content="Menus de la semaine, recettes pas à pas, courses et stock pour toute la famille.">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#12211c">
+<meta name="theme-color" content="#141d38">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="À table !">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="preload" href="polices/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
 <script>try{const m=JSON.parse(localStorage.getItem('atable.ui'))?.mode;if(m)document.documentElement.dataset.mode=m}catch{}</script>
 </head>
 <body>
@@ -24,12 +22,16 @@
 <main id="app"></main>
 <div id="timers" aria-live="polite"></div>
 <div id="cook" hidden></div>
+<div id="glisse" hidden></div>
 <dialog id="sheet"></dialog>
 <div id="toast" role="status"></div>
 <noscript>Cette appli a besoin de JavaScript.</noscript>
-<script src="recettes.js?v=3"></script>
-<script src="moteur.js?v=3"></script>
-<script src="dessins.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="recettes.js?v=4"></script>
+<script src="moteur.js?v=4"></script>
+<script src="noire.js?v=4"></script>
+<script src="dessins.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="actu.js?v=4"></script>
+<script src="ecrans.js?v=4"></script>
 </body>
 </html>
