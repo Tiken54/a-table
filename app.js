@@ -33,7 +33,7 @@ function va(t){ui.tab=t;saveUI();rendre();scrollTo(0,0)}
 A.va=va
 
 /* ---------- Rendu ---------- */
-const ONGLETS=[['jour','Aujourd’hui'],['semaine','Menus'],['recettes','Recettes'],['courses','Courses'],['stock','Stock']]
+const ONGLETS=[['jour','Accueil'],['semaine','Menus'],['recettes','Recettes'],['courses','Courses'],['stock','Stock']]
 function rendre(){if(!get('cfg')){$('nav').hidden=true;$('app').innerHTML=bienvenue();return}
 $('nav').hidden=false
 const n=courses().filter(x=>x.left&&!x.basique&&!x.fait).length
@@ -66,8 +66,16 @@ if(ecart(today(),plus(lundi(today()),6))<3)proposer(plus(lundi(today()),7))});ui
 function prochain(){const c=cfg(),t=today(),h=new Date(),mn=h.getHours()*60+h.getMinutes(),[a,b]=c.lunch.split(':').map(Number)
 const L=repasEntre(t,plus(t,2)).filter(x=>!x.m.done&&x.m.id!=='free'&&!(x.d===t&&!x.s&&mn>a*60+b+75));return L[0]}
 const quand=x=>x.d===today()?(x.s?'Ce soir':'Ce midi'):x.d===plus(today(),1)?(x.s?'Demain soir':'Demain midi'):fdate(x.d,ecart(today(),x.d)>6?{weekday:'long',day:'numeric',month:'short'}:{weekday:'long'})+(x.s?' soir':' midi')
+// En-tête de l'accueil : ce que coûte la semaine, ce qu'il reste à acheter, les sept jours à venir.
+function entete(){const c=cfg(),t=today(),l=lundi(t),b=bilan(l),n=bilan(plus(l,7)),w=get('sem:'+l,{}),C=courses().filter(x=>x.left&&!x.basique&&!x.fait),cu=C.reduce((s,x)=>s+cout(x,x.left),0)
+const per={sem:'jusqu’à dimanche','7':'sur 7 jours','14':'sur 14 jours','28':'sur 4 semaines'}[ui.range]||'sur 7 jours'
+const tuile=(v,l,s,act,x)=>B(`<small>${l}</small><b>${v}</b><small>${s}</small>`,act,x,'tuile')
+return `<header class="acc"><div class="row between"><div><h1>À table&nbsp;!</h1><p class="sub">${jour(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</p></div>${IB('regl','reglages','','Réglages')}</div>
+<div class="tuiles">${tuile(b.nb?eur(b.total,0):'—','Prix estimé cette semaine',b.nb?`${b.nb} plat${s1(b.nb)} · ${eur(b.total/b.parts)} par personne et par repas`:'Aucun plat prévu','voirSem',t)}${tuile(n.nb?eur(n.total,0):'—','Semaine prochaine',n.nb?`${n.nb} plat${s1(n.nb)} · ${eur(n.total/n.parts)} / pers.`:'À prévoir','voirSem',plus(t,7))}${tuile(C.length?eur(cu,0):'0 €','Reste à acheter',C.length?`${C.length} article${s1(C.length)} ${per}`:'Rien '+per,'va','courses')}</div>
+${c.budget?`<div><div class="bar ${b.total>c.budget?'bad':''}"><i style="width:${Math.min(100,b.total/c.budget*100)}%"></i></div><small>${b.total>c.budget?eur(b.total-c.budget,0)+' au-dessus du':eur(c.budget-b.total,0)+' de marge sur le'} budget de ${eur(c.budget,0)}</small></div>`:''}${w.spent?`<small>Déjà dépensé en vrai cette semaine : ${eur(w.spent)}</small>`:''}
+<div class="frise">${[0,1,2,3,4,5,6].map(i=>{const d=plus(t,i),M=[0,1].map(s=>repas(d,s)).filter(Boolean),nom=JOURS[(jour(d).getDay()+6)%7];return B(`<small>${i?nom.slice(0,3):'Auj.'}</small><b>${jour(d).getDate()}</b>${M.map(m=>estPlat(m)?dessin(R.get(m.id)):'<i></i>').join('')||'<i class="vide"></i>'}`,'voirSem',d,i?'':'auj',`aria-label="${esc(nom+' '+jour(d).getDate()+' : '+(M.map(titre).join(', ')||'rien de prévu'))}"`)}).join('')}</div></header>`}
+A.voirSem=d=>{lun=lundi(d);ui.vueS='sem';va('semaine')}
 VUE.jour=()=>{const c=cfg(),t=today(),x=prochain(),r=x&&R.get(x.m.id)
-let h=titreP(jour(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()))
 const main=!x?`<div class="hero"><div class="txt" style="padding:26px;grid-column:1/-1"><h2>Rien de prévu pour l’instant</h2><p>Laissez l’appli proposer un menu, ou choisissez un plat vous-même.</p><div class="row wrap">${B('Proposer la semaine','propose','','go')}${B('Choisir un plat','va','recettes')}</div></div></div>`
 :r?`<div class="hero"><div class="pic">${dessin(r)}</div><div class="txt"><p class="sub" style="font-size:16px">${quand(x)} · ${x.m.p} personnes</p><h2 style="font-size:clamp(25px,4.6vw,36px)">${esc(r.name)}</h2>
 <p>${ic('temps').replace('class="i"','class="i" style="vertical-align:-5px"')} ${r.time} min. Pour manger à ${hhmm(x.s?c.dinner:c.lunch)}, commencez vers <b>${heure(x.s?c.dinner:c.lunch,r.time+5)}</b>.</p>
@@ -85,7 +93,7 @@ const vides=semaine(lundi(t)).filter(z=>!z.m&&z.d>=t).length
 if(vides)L.push(B(ic('semaine')+`<span class="grow">${vides} repas sans plat cette semaine</span><small>Compléter</small>`,'complete'))
 if(ecart(t,plus(lundi(t),6))<=2){const nx=semaine(plus(lundi(t),7));if(nx.length&&nx.every(z=>!z.m))L.push(B(ic('semaine')+'<span class="grow">La semaine prochaine n’est pas prévue</span><small>Proposer</small>','proposeProchaine'))}
 const suite=repasEntre(t,plus(t,3)).filter(z=>!(x&&z.d===x.d&&z.s===x.s)&&!z.m.done&&(z.d>t||!x||z.d>x.d||z.s>x.s)).slice(0,5)
-return h+`<div class="stack">${main}<div class="duo"><section class="panel"><h2>À prévoir</h2><div class="lines">${L.join('')||'<p class="sub" style="padding-top:12px">Tout est prêt. Rien à acheter ni à décongeler.</p>'}</div></section>
+return entete()+`<div class="stack">${main}<div class="duo"><section class="panel"><h2>À prévoir</h2><div class="lines">${L.join('')||'<p class="sub" style="padding-top:12px">Tout est prêt. Rien à acheter ni à décongeler.</p>'}</div></section>
 <section class="panel"><h2>Ensuite</h2><div style="margin-top:12px">${suite.map(z=>`<div style="margin-top:8px">${ligneRepas(z,quand(z))}</div>`).join('')||'<p class="sub">Aucun autre repas prévu dans les trois jours.</p>'}</div></section></div></div>`}
 
 const s1=n=>n>1?'s':''
