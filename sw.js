@@ -1,5 +1,5 @@
 // Hors connexion : réseau d'abord pour rester à jour, copie locale sinon.
-const C='a-table-5',F=['./','index.html','style.css','recettes.js','moteur.js','noire.js','dessins.js','app.js','actu.js','ecrans.js','manifest.webmanifest','icone-192.png','icone-512.png','polices/caprasimo.woff2','polices/figtree.woff2']
+const C='a-table-6',F=['./','index.html','style.css','recettes.js','moteur.js','noire.js','dessins.js','app.js','actu.js','table.js','plus.js','ecrans.js','manifest.webmanifest','icone-192.png','icone-512.png','polices/caprasimo.woff2','polices/figtree.woff2']
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))})
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('a-table-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url)

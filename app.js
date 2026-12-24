@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const P={jour:'M4 11 12 4l8 7v9h-5v-6H9v6H4z',semaine:'M5 5h14v15H5zM8 3v4m8-4v4M5 10h14',recettes:'M12 6Q7 3 3 5v14q4-2 9 1 5-3 9-1V5q-4-2-9 1v14',courses:'M3 9h18l-3 11H6zM7 9l4-6m6 6-4-6',stock:'M6 3h12v18H6zM6 10h12M9 6v1m0 6v3',
-regl:'M4 7h9m4 0h3M4 17h3m4 0h9M13 5h4v4h-4zM7 15h4v4H7z',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',coeur:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',swap:'M4 8h13l-3-3m6 11H7l3 3',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6 6 18',g:'M15 5l-7 7 7 7',d:'M9 5l7 7-7 7',loupe:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4 4',feu:'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z',temps:'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l3 2M9 2h6',cartes:'M8 4h11v14H8zM5 7v14h11',scan:'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 8v8m4-8v8m4-8v8',part:'M12 15V4m0 0L8 8m4-4 4 4M5 12v8h14v-8',livre:'M12 6Q7 3 3 5v14q4-2 9 1 5-3 9-1V5q-4-2-9 1v14',ban:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM6.5 6.5l11 11',son:'M4 10v4h4l5 4V6L8 10zM16 9q3 3 0 6m2-8q5 5 0 10',micro:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4',star:'M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z',ok:'M5 13l4 4L19 7',neige:'M12 3v18M4 7.5l16 9M20 7.5l-16 9',alerte:'M12 4 3 20h18zM12 10v4m0 3v.1',poub:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'}
+regl:'M4 7h9m4 0h3M4 17h3m4 0h9M13 5h4v4h-4zM7 15h4v4H7z',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',coeur:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',swap:'M4 8h13l-3-3m6 11H7l3 3',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6 6 18',g:'M15 5l-7 7 7 7',d:'M9 5l7 7-7 7',loupe:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4 4',feu:'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z',temps:'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l3 2M9 2h6',cartes:'M8 4h11v14H8zM5 7v14h11',scan:'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 8v8m4-8v8m4-8v8',part:'M12 15V4m0 0L8 8m4-4 4 4M5 12v8h14v-8',livre:'M12 6Q7 3 3 5v14q4-2 9 1 5-3 9-1V5q-4-2-9 1v14',gens:'M9 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-4 3-6 6-6s6 2 6 6M16 6.5a2.6 2.6 0 0 1 0 5M17.5 14.5c2 .7 3.5 2.4 3.5 5.5',vote:'M5 12v8h14v-8M8 12l3-8 6 3-2 5M3 12h18',monde:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16m0-16c5 5 5 11 0 16',lame:'M4 16L16 4c4 4 1 9-3 12zM4 16l3 3 4-4',ban:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM6.5 6.5l11 11',son:'M4 10v4h4l5 4V6L8 10zM16 9q3 3 0 6m2-8q5 5 0 10',micro:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4',star:'M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z',ok:'M5 13l4 4L19 7',neige:'M12 3v18M4 7.5l16 9M20 7.5l-16 9',alerte:'M12 4 3 20h18zM12 10v4m0 3v.1',poub:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'}
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`
 // a('nom',args…) produit un bouton relié à A.nom
 const B=(txt,act,arg='',cls='',more='')=>`<button type="button" class="${cls}" data-a="${act}" data-x="${esc(arg)}" ${more}>${txt}</button>`
@@ -29,19 +29,20 @@ A.ferme=ferme
 $('sheet').addEventListener('cancel',e=>{e.preventDefault();A.retour()})
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))ferme()})
 addEventListener('popstate',()=>{if(pile.length){A.retour();if(pile.length||ui.cook?.ouvert||glisse)garde1()}else if(glisse)finG();else if(ui.cook?.ouvert)A.quitteCuisine();else if(ui.tab!=='jour')va('jour')})
-function va(t){ferme();ui.tab=t;saveUI();rendre();scrollTo(0,0);if(t==='jour'||t==='fil')Actu.charge();if(t==='fil'||t==='noire')garde1()}
+function va(t){ferme();ui.tab=t;saveUI();rendre();scrollTo(0,0);if(t==='jour'||t==='fil')Actu.charge();if(!ONGLETS.some(x=>x[0]===t))garde1()}
 A.va=va
 
 /* ---------- Rendu ---------- */
 const ONGLETS=[['jour','Accueil'],['semaine','Menus'],['recettes','Recettes'],['courses','Courses'],['stock','Placard']]
-function rendre(){if(!get('cfg')){$('nav').hidden=true;$('app').innerHTML=bienvenue();return}
+function rendre(){if(invite){$('nav').hidden=true;$('app').innerHTML=VUE.invite();return}
+if(!get('cfg')){$('nav').hidden=true;$('app').innerHTML=bienvenue();return}
 $('nav').hidden=false
 const n=courses().filter(x=>x.left&&!x.basique&&!x.fait).length
 $('nav').innerHTML=`<div class="brand serif">À table&nbsp;!</div>`+ONGLETS.map(([k,l])=>B(ic(k)+l+(k==='courses'&&n?`<b>${n}</b>`:''),'va',k,k==='recettes'?'mil':'',ui.tab===k?'aria-current="page"':'')).join('')
 $('app').innerHTML=(stockageOK?'':'<p class="warn">Ce navigateur bloque l’enregistrement : vos menus seront perdus en fermant la page.</p>')+VUE[ui.tab]()}
 const VUE={}
 onChange=()=>{if(glisse){if(pile.length)majFeuille();Sync.bientot();return}const f=document.activeElement?.id;rendre();if(pile.length)majFeuille();if(f&&$(f)&&f!=='q')$(f).focus();Sync.bientot()}
-const boutonNoir=()=>{const n=cfg().ex.length;return B(ic('ban')+(n?`<b>${n}</b>`:''),'va','noire','ico noirb'+(ui.tab==='noire'?' ici':''),`aria-label="Liste noire, ${n} aliment${n>1?'s':''}" title="Liste noire"`)}
+const boutonNoir=()=>{const n=nbBannis();return B(ic('ban')+(n?`<b>${n}</b>`:''),'va','noire','ico noirb'+(ui.tab==='noire'?' ici':''),`aria-label="Liste noire, ${n} aliment${n>1?'s':''}" title="Liste noire"`)}
 const titreP=(t,x='')=>`<div class="top">${/Retour/.test(x)?x:''}<h1>${t}</h1>${/Retour/.test(x)?'':x}${boutonNoir()}${IB('regl','reglages','','Réglages','ghost')}</div>`
 const heure=(h,min)=>{const[a,b]=h.split(':').map(Number),t=(a*60+b-min+1440)%1440;return (t/60|0)+' h '+pad(t%60)}
 const hhmm=h=>heure(h,0)
@@ -69,15 +70,16 @@ const L=repasEntre(t,plus(t,2)).filter(x=>!x.m.done&&x.m.id!=='free'&&!(x.d===t&
 const quand=x=>x.d===today()?(x.s?'Ce soir':'Ce midi'):x.d===plus(today(),1)?(x.s?'Demain soir':'Demain midi'):fdate(x.d,ecart(today(),x.d)>6?{weekday:'long',day:'numeric',month:'short'}:{weekday:'long'})+(x.s?' soir':' midi')
 A.voirSem=d=>{lun=lundi(d);ui.vueS='sem';va('semaine')}
 const s1=n=>n>1?'s':''
-const ligneConflit=L=>B(ic('ban')+`<span class="grow">${L.length} repas prévu${s1(L.length)} avec un aliment banni<br><small>${esc(L.slice(0,3).map(x=>quand(x)+' : '+raisons(V(x.m.id)).map(nomGout).join(', ').toLowerCase()).join(' · '))}</small></span><small>Remplacer</small>`,'remplaceBloques')
+const ligneConflit=L=>B(ic('ban')+`<span class="grow">${L.length} repas prévu${s1(L.length)} avec un aliment banni<br><small>${esc(L.slice(0,3).map(x=>quand(x)+' : '+pour(x,()=>raisons(V(x.m.id))).map(nomGout).join(', ').toLowerCase()).join(' · '))}</small></span><small>Remplacer</small>`,'remplaceBloques')
 A.remplaceBloques=()=>{let v;const u=act(()=>v=remplacer(conflits()));toast(bilanR(v)||'Rien à remplacer',u)}
 const bilanR=([n,v])=>[n?`${n} repas remplacé${s1(n)}`:'',v?`${v} créneau${v>1?'x':''} à compléter`:''].filter(Boolean).join(', ')
 
 /* ---------- Menus ---------- */
-function ligneRepas(x,lab){const{d,s,m}=x,k=d+'|'+s,l=lab?lab[0].toUpperCase()+lab.slice(1):s?'Soir':'Midi'
+function ligneRepas(x,lab){return pour(x,()=>ligneRepas_(x,lab))}
+function ligneRepas_(x,lab){const{d,s,m}=x,k=d+'|'+s,l=lab?lab[0].toUpperCase()+lab.slice(1):s?'Soir':'Midi'
 if(!m)return B(ic('plus')+`<span class="t">${l}<small>Choisir un plat</small></span>`,'changer',k,'meal empty',`data-slot="${k}"`)
 const r=V(m.id),ko=r&&!m.done&&!m.ok&&interdit(r)?raisons(r):[]
-return B((r?dessin(r):'')+`<span class="t"><small style="margin:0 0 2px">${l}${m.wish?' · envie':''}</small>${esc(titre(m))}${ko.length?`<small class="ko">Bloqué : ${esc(ko.map(nomGout).join(', ').toLowerCase())}</small>`:r?`<small>${r.time} min, ${m.p} pers.${r.rempl?' <i>adapté</i>':''}</small>`:m.note&&m.id!=='free'?`<small>${esc(m.note)}</small>`:''}</span>${m.done?ic('ok'):m.lock?ic('lock'):''}`,'repas',k,'meal'+(m.done?' done':''),`data-slot="${k}" draggable="true"`)}
+return B((r?dessin(r):'')+`<span class="t"><small style="margin:0 0 2px">${l}${m.wish?' · envie':''}</small>${esc(titre(m))}${ko.length?`<small class="ko">Bloqué : ${esc(ko.map(nomGout).join(', ').toLowerCase())}</small>`:r?`<small>${r.time} min, ${quiMange(x)}${r.rempl?' <i>adapté</i>':''}</small>`:m.note&&m.id!=='free'?`<small>${esc(m.note)}</small>`:''}</span>${m.done?ic('ok'):m.lock?ic('lock'):''}`,'repas',k,'meal'+(m.done?' done':''),`data-slot="${k}" draggable="true"`)}
 VUE.semaine=()=>{const seg=`<div class="seg" style="margin-bottom:16px">${B('Semaine','vueS','sem','',`aria-pressed="${ui.vueS!=='mois'}"`)}${B('Prévisions sur 4 semaines','vueS','mois','',`aria-pressed="${ui.vueS==='mois'}"`)}</div>`
 if(ui.vueS==='mois')return titreP('Menus')+seg+previsions()
 const t=today(),S=semaine(lun).filter(x=>x.m||x.d>=t),b=bilan(lun),c=cfg(),cour=lun===lundi(t),w=get('sem:'+lun,{}),cf=conflits()
@@ -93,7 +95,7 @@ const apresProp=(vides,u,msg)=>toast(vides.length?`${vides.length} créneau${vid
 A.propose=()=>{let v;const u=act(()=>v=proposer(lun));if(ui.tab==='jour')va('semaine');apresProp(v,u,'Nouveau menu proposé')}
 A.complete=()=>{let v;if(ui.tab==='jour')lun=lundi(today());const u=act(()=>v=proposer(lun,{seulementVides:true}));apresProp(v,u,'Semaine complétée')}
 A.proposeProchaine=()=>{lun=plus(lundi(today()),7);let v;ui.vueS='sem';const u=act(()=>v=proposer(lun));va('semaine');apresProp(v,u,'Semaine prochaine prête')}
-A.optionsSem=()=>feuille(()=>['Options de la semaine',`<div class="stack">${B('Menu à petit prix','eco','','wide')}<p class="sub">Remplace les plats non verrouillés par des recettes bon marché.</p>${B('Recopier la semaine précédente','recopie','','wide')}${B('Copier le menu en texte','copieMenu','','wide')}${B('Tout verrouiller','toutLock','','wide')}${B('Vider les plats non verrouillés','vider','','wide')}</div>`])
+A.optionsSem=()=>feuille(()=>['Options de la semaine',`<div class="stack">${B('Menu à petit prix','eco','','wide')}<p class="sub">Remplace les plats non verrouillés par des recettes bon marché.</p>${B('Recopier la semaine précédente','recopie','','wide')}${B(ic('part')+'Partager le menu par lien','lienMenu','','wide')}${B(ic('semaine')+'Ajouter à mon agenda','agenda','','wide')}${B(ic('lame')+'Préparer d’avance','avance','','wide')}${B('Copier le menu en texte','copieMenu','','wide')}${B('Tout verrouiller','toutLock','','wide')}${B('Vider les plats non verrouillés','vider','','wide')}</div>`])
 A.eco=()=>{let v;ferme();const u=act(()=>v=proposer(lun,{eco:true}));apresProp(v,u,'Menu à petit prix prêt')}
 A.recopie=()=>{ferme();const u=act(()=>{for(const x of semaine(plus(lun,-7)))if(estPlat(x.m)){const d=plus(x.d,7);if(d>=today()&&!repas(d,x.s)?.lock)put(mk(d,x.s),{id:x.m.id,p:x.m.p})};remplacer(conflits())});toast('Semaine recopiée',u)}
 A.vider=()=>{ferme();const u=act(()=>{for(const x of semaine(lun))if(x.m&&!x.m.lock&&!x.m.done)put(mk(x.d,x.s),null)});toast('Semaine vidée',u)}
@@ -122,15 +124,15 @@ const pas=(v,act,arg,l)=>`<div class="step">${B('−',act,arg+'|-1','ghost',`ari
 let pLibre=null
 // Fiche à garder ouverte quand on dégage un plat depuis elle : elle se met à jour toute seule.
 const reste=fn=>{fn.reste=1;feuille(fn)}
-A.recette=id=>{const r=V(isNaN(id)?id:+id);if(!r)return;pLibre=cfg().people
-feuille(()=>['Recette',corps(r,pLibre)+`<div class="foot noprint">${B('Mettre au menu','placer',r.id)}${B(ic('feu')+'Cuisiner','cuisineLibre',r.id,'go')}</div>`,true])}
-A.repas=k=>{const{d,s}=sl(k);reste(()=>{const m=repas(d,s);if(!m)return ['Repas',`<p>Ce créneau est vide.</p>${B('Choisir un plat','changer',k,'go wide')}`]
+A.recette=id=>{const r=V(isNaN(id)?id:+id);if(!r)return;pLibre=ui.tab==='recettes'&&filtre.q&&comprendre(filtre.q).p||Math.max(1,Math.round(cfg().people))
+{const T=ui.tab==='recettes'&&!glisse&&!invite?cleAbs(ui.sansR||[]):_abs;feuille(()=>avecTable(T,()=>['Recette',corps(r,pLibre)+`<div class="foot noprint">${B('Mettre au menu','placer',r.id)}${B(ic('feu')+'Cuisiner','cuisineLibre',r.id,'go')}</div>`,true]))}}
+A.repas=k=>{const{d,s}=sl(k);reste(()=>pour({d,s,m:repas(d,s)},()=>{const m=repas(d,s);if(!m)return ['Repas',`<p>Ce créneau est vide.</p>${B('Choisir un plat','changer',k,'go wide')}`]
 const t=quand({d,s}).replace(/^./,c=>c.toUpperCase())+' · '+fdate(d),r=V(m.id)
-const act=`<div class="row wrap">${B(ic('swap')+'Changer','changer',k)}${B('Déplacer','deplacer',k)}${B(ic('lock')+(m.lock?'Déverrouiller':'Verrouiller'),'lock',k,m.lock?'on':'')}${r&&!m.done?B('Prévoir des restes','restes',k):''}${B(m.done?'Pas encore cuisiné':'Déjà mangé',m.done?'pasFait':'fait',k,'ghost')}${IB('poub','retire',k,'Retirer du menu','ghost')}</div>`
+const act=tableHtml(d,s,m)+`<div class="row wrap">${B(ic('swap')+'Changer','changer',k)}${B('Déplacer','deplacer',k)}${B(ic('lock')+(m.lock?'Déverrouiller':'Verrouiller'),'lock',k,m.lock?'on':'')}${r&&!m.done?B('Prévoir des restes','restes',k):''}${B(m.done?'Pas encore cuisiné':'Déjà mangé',m.done?'pasFait':'fait',k,'ghost')}${IB('poub','retire',k,'Retirer du menu','ghost')}</div>`
 if(!r)return [t,`<h2>${esc(titre(m))}</h2>${act}`]
-return [t,corps(r,m.p,k,act)+(m.done?'':`<div class="foot noprint">${B(ic('feu')+(ui.cook?.rid===r.id?'Reprendre la recette':'Cuisiner maintenant'),'cuisine',r.id+'|'+k,'go')}</div>`),true]})}
+return [t,corps(r,m.p,k,act)+(m.done?'':`<div class="foot noprint">${B(ic('feu')+(ui.cook?.rid===r.id?'Reprendre la recette':'Cuisiner maintenant'),'cuisine',r.id+'|'+k,'go')}</div>`),true]}))}
 A.parts=x=>{const L=x.split('|'),n=+L.pop();if(L[0]==='libre'){pLibre=Math.max(1,Math.min(30,pLibre+n));majFeuille();return}
-const[d,s]=L,m=repas(d,+s);act(()=>put(mk(d,+s),{...m,p:Math.max(1,Math.min(30,m.p+n))}))}
+const[d,s]=L,m=repas(d,+s);if(gens().length){const inv=Math.max(0,Math.min(20,(m.inv||0)+n)),z={...m,inv};act(()=>put(mk(d,+s),{...z,p:partsDe(d,+s,z)}))}else act(()=>put(mk(d,+s),{...m,p:Math.max(1,Math.min(30,m.p+n))}))}
 const majR=(id,o)=>act(()=>setInfo(id,o)),nid=id=>isNaN(id)?id:+id
 A.fav=id=>majR(id,{fav:!info(id).fav});A.note=x=>{const[id,n]=x.split('|');majR(id,{stars:info(id).stars===+n?0:+n})}
 A.cache=id=>{const h=!info(id).hidden,u=majR(id,{hidden:h,fav:h?false:info(id).fav});toast(h?'Ce plat ne sera plus proposé':'Ce plat peut revenir',u)}
@@ -139,13 +141,14 @@ A.retire=k=>{const{d,s}=sl(k);ferme();toast('Repas retiré',act(()=>put(mk(d,s),
 A.pasFait=k=>{const{d,s}=sl(k);act(()=>put(mk(d,s),{...repas(d,s),done:false}))}
 A.fait=k=>{const{d,s}=sl(k),m=repas(d,s);ferme();toast('Bon appétit',act(()=>termine(d,s,m)))}
 function termine(d,s,m){put(mk(d,s),{...m,done:true});if(!estPlat(m))return
-const r=V(m.id);for(const i of r.items)retire(i.n,i.u,i.q*m.p/4);const f=info(r.id);setInfo(r.id,{n:(f.n||0)+1,last:today()})}
+const r=VM({d,s,m});for(const i of r.items)retire(i.n,i.u,i.q*m.p/4);const f=info(r.id);setInfo(r.id,{n:(f.n||0)+1,last:today()})}
 
 /* ---------- Dégager un plat, bloquer un aliment ---------- */
 let dg=null
 const liste2=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L.at(-1)
 const nbR=n=>n.toLocaleString('fr-FR')+' recette'+s1(n)
 const exemples=(t,sauf)=>{const m=[...new Set(membres(t).filter(n=>n!==sauf).map(n=>nomNu({n}).toLowerCase()))];return m.slice(0,5).join(', ')+(m.length>5?'…':'')}
+A.dgQui=q=>{dg.qui=q;majFeuille()}
 A.dgIng=n=>{n in dg.sel?delete dg.sel[n]:dg.sel[n]=porteeParDefaut(n);majFeuille()}
 A.dgPor=x=>{const i=x.indexOf('|');dg.sel[x.slice(0,i)]=x.slice(i+1);majFeuille()}
 // Revient à la fiche d'où l'on vient si elle a encore un sens, sinon à la page.
@@ -156,38 +159,39 @@ const n=k&&repas(...Object.values(sl(k)));finDegage();reprendG();toast(estPlat(n
 A.changer=k=>{const{d,s}=sl(k),act0=repas(d,s),L=suggestions(d,s,10,act0?[act0.id]:[]);let q=''
 A._listeQ=v=>{q=v;$('choix').innerHTML=liste()}
 const lig=r=>`<div class="row" style="gap:4px">${B(dessin(r)+`<span class="grow">${esc(r.name)}<small>${r.time} min, ${eur(prix(r,1))} par personne${info(r.id).fav?', favori':''}${r.rempl?', adapté':''}</small></span>`,'mettre',k+'|'+r.id,'pick grow')}${IB('ban','degage',r.id,'Je n’en veux pas : '+r.name,'ghost')}</div>`
-const liste=()=>{const c=cfg(),T=q?cherche(q):[],ok=(q?T:L.filter(r=>!info(r.id).hidden)).filter(r=>!interdit(r,c)),ko=q?T.filter(r=>interdit(r,c)).length:0
-return `<div class="stack" style="--g:8px">${ok.slice(0,40).map(lig).join('')||(ko?'':'<p>Aucune recette trouvée. Essayez un mot plus court.</p>')}${ko?`<p class="sub">${nbR(ko)} de plus, avec un aliment de votre liste noire.</p>`:''}</div>`}
+const liste=()=>pour({d,s,m:repas(d,s)},()=>{const c=cfg(),T=q?cherche(q):[],ok=(q?T:L.filter(r=>!info(r.id).hidden)).filter(r=>!interdit(r,c)),ko=q?T.filter(r=>interdit(r,c)).length:0
+return `<div class="stack" style="--g:8px">${ok.slice(0,40).map(lig).join('')||(ko?'':'<p>Aucune recette trouvée. Essayez un mot plus court.</p>')}${ko?`<p class="sub">${nbR(ko)} de plus, avec un aliment de votre liste noire.</p>`:''}</div>`})
 reste(()=>[quand({d,s}).replace(/^./,c=>c.toUpperCase())+' · '+fdate(d),`<div class="search">${ic('loupe')}<input id="qChoix" type="search" placeholder="Une envie ? Plat ou ingrédient" data-live="_listeQ" value="${esc(q)}" aria-label="Rechercher un plat"></div>
 <div class="row wrap">${B('Restes','mettre',k+'|rest')}${B('Dehors ou libre','mettre',k+'|free')}${B(ic('swap')+'Autres idées','changerEncore',k)}</div><div id="choix">${liste()}</div>`])}
 A.changerEncore=k=>{pile.pop();A.changer(k)}
-A.mettre=x=>{const[d,s,id]=x.split('|'),n=nid(id),r=V(n),old=repas(d,+s),wish=!!$('qChoix')?.value
-const u=act(()=>put(mk(d,+s),r?{id:n,p:old?.p||cfg().people,lock:wish,wish,...(interdit(r,cfg())?{ok:true}:{})}:{id:n}));ferme();toast(r?'C’est au menu':'Noté',u)}
+A.mettre=x=>{const[d,s,id]=x.split('|'),n=nid(id),old=repas(d,+s),wish=!!$('qChoix')?.value,z=garderTable(old);delete z.dbl
+const r=pour({d,s:+s,m:old},()=>V(n)),non=r&&pour({d,s:+s,m:old},()=>interdit(r))
+const u=act(()=>put(mk(d,+s),r?{id:n,p:gens().length?partsDe(d,+s,z):old?.p||cfg().people,...z,lock:wish,wish,...(non?{ok:true}:{})}:{id:n}));ferme();toast(r?'C’est au menu':'Noté',u)}
 A.placer=id=>feuille(()=>{const t=today(),L=[];for(let n=0;n<14;n++)for(const s of[0,1]){const d=plus(t,n),m=repas(d,s);if(m?.done)continue;L.push(B(`<span class="grow">${JOURS[(jour(d).getDay()+6)%7]} ${s?'soir':'midi'}, ${fdate(d)}<small>${m?'Remplace : '+esc(titre(m)):'Libre'}</small></span>`,'mettre',d+'|'+s+'|'+id,'pick wide'))}
 return ['Pour quel repas ?',`<div class="two">${L.join('')}</div>`]})
 A.deplacer=k=>{const{d,s}=sl(k),l=lundi(d);feuille(()=>['Déplacer vers',`<p class="sub">Si le créneau est occupé, les deux repas sont échangés.</p><div class="two">${[...Array(14).keys()].map(i=>{const e=plus(l,i>>1),z=i%2,m=repas(e,z);return e===d&&z===s||e<today()?'':B(`<span class="grow">${JOURS[i>>1]} ${z?'soir':'midi'}<small>${m?esc(titre(m)):'Libre'}</small></span>`,'echange',k+'|'+e+'|'+z,'pick wide')}).join('')}</div>`])}
 A.echange=x=>{const[a,s,b,z]=x.split('|'),m=repas(a,+s),n=repas(b,+z);ferme();toast('Repas déplacé',act(()=>{put(mk(b,+z),m);put(mk(a,+s),n||null)}))}
 A.restes=k=>{const{d,s}=sl(k);feuille(()=>['Prévoir des restes',`<p>On cuisine en double et l’autre repas est déjà prêt. Les courses suivent.</p><div class="two">${[1,2,3,4,5].map(n=>{const e=plus(d,(s+n)>>1),z=(s+n)%2,m=repas(e,z);return B(`<span class="grow">${JOURS[(jour(e).getDay()+6)%7]} ${z?'soir':'midi'}<small>${m?'Remplace : '+esc(titre(m)):'Libre'}</small></span>`,'restesOK',k+'|'+e+'|'+z,'pick wide',m?.lock||m?.done?'disabled':'')}).join('')}</div>`])}
-A.restesOK=x=>{const[d,s,e,z]=x.split('|'),m=repas(d,+s);ferme();toast('Quantités doublées, restes prévus',act(()=>{put(mk(d,+s),{...m,p:m.p*2});put(mk(e,+z),{id:'rest',of:m.id})}))}
+A.restesOK=x=>{const[d,s,e,z]=x.split('|'),m=repas(d,+s);ferme();toast('Quantités doublées, restes prévus',act(()=>{put(mk(d,+s),{...m,p:m.p*2,dbl:true});put(mk(e,+z),{id:'rest',of:m.id})}))}
 
 /* ---------- Recettes ---------- */
-function cherche(q){const{avec,sans}=lireRecherche(q),w=norm(avec).split(/[\s,]+/).filter(Boolean).map(x=>x.length>3?x.replace(/[sx]$/,''):x);return tous().filter(r=>w.every(x=>r.search.includes(x))&&!sans.some(t=>contient(r,t))).sort((a,b)=>w.every(x=>norm(b.name).includes(x))-w.every(x=>norm(a.name).includes(x)))}
+function cherche(q0){const cq=comprendre(q0),{avec,sans}=lireRecherche(cq.reste),w=norm(avec).split(/[\s,]+/).filter(Boolean).map(x=>x.length>3?x.replace(/[sx]$/,''):x);return tous().filter(r=>w.every(x=>r.search.includes(x))&&!sans.some(t=>contient(r,t))&&cq.test(r)).sort((a,b)=>w.every(x=>norm(b.name).includes(x))-w.every(x=>norm(a.name).includes(x)))}
 function resultats(){const f=filtre,c=cfg(),mois=new Date().getMonth()+1,noms=f.stock?nomsStock():null
-let L=(f.q?cherche(f.q):tous()).filter(r=>(f.tout&&f.q||!interdit(r,c))&&(!info(r.id).hidden||f.q)&&(!f.max||r.time<=f.max)&&(!f.cat||r.cat===f.cat)&&(!f.type||r.type===f.type)&&(!f.fav||info(r.id).fav)&&(!f.perso||r.perso)&&(!f.saison||saisonOK(r,mois)===1)&&(!f.four||!r.four)&&(!f.monde||MONDE.test(norm(r.name)+' '))&&(!f.prix||prix(r,1)<=1.5)&&(!f.adapte||r.rempl))
+let L=(f.q?cherche(f.q):tous()).filter(r=>(f.tout&&f.q||!interdit(r,c))&&(!info(r.id).hidden||f.q)&&(!f.max||r.time<=f.max)&&(!f.cat||r.cat===f.cat)&&(!f.type||r.type===f.type)&&(!f.fav||info(r.id).fav)&&(!f.perso||r.perso)&&(!f.saison||saisonOK(r,mois)===1)&&(!f.four||!r.four)&&(!f.monde||duMonde(r))&&(!f.prix||prix(r,1)<=1.5)&&(!f.adapte||r.rempl)&&(!f.pays||paysDe(r).includes(f.pays)))
 if(noms){L=L.map(r=>[r,correspond(r,noms,c.basiques)]).filter(x=>x[1].ok).sort((a,b)=>(b[1].part+b[1].urg*.25)-(a[1].part+a[1].urg*.25)).map(x=>x[0])}
 else if(f.tri==='prix')L.sort((a,b)=>prix(a,4)-prix(b,4));else if(f.tri==='temps')L.sort((a,b)=>a.time-b.time);else if(f.tri==='nom')L.sort((a,b)=>a.name.localeCompare(b.name,'fr'));else if(f.tri==='note')L.sort((a,b)=>(info(b.id).stars||0)-(info(a.id).stars||0))
 else if(!f.q){if(!idees){const x=contexte(today());idees=new Map(tous().map(r=>[r.id,note(r,x,c)]))}
 L.sort((a,b)=>(idees.get(b.id)??9)-(idees.get(a.id)??9));const n=new Map();L=L.map((r,i)=>{const k=famille(r),v=n.get(k)||0;n.set(k,v+1);return [r,i+v*60]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
 return L}
 function carte(r,noms){const c=cfg(),m=noms&&correspond(r,noms,c.basiques),ko=interdit(r)?raisons(r):info(r.id).hidden?['plat écarté']:[];return `<div class="carte">`+B(dessin(r)+(info(r.id).fav?`<span class="fav">${ic('coeur')}</span>`:'')+`<span>${esc(r.name)}</span><small>${r.time} min, ${eur(prix(r,1))}${info(r.id).stars?', '+info(r.id).stars+'/5':''}</small>${r.rempl?`<small class="ad">${esc(r.rempl[0].vers?nomBas(r.rempl[0].vers.n)+' au lieu de '+nomBas(r.rempl[0].de.n):'sans '+nomBas(r.rempl[0].de.n))}${r.rempl.length>1?'…':''}</small>`:''}${m?`<em>${m.ok} sur ${m.n} déjà là</em>`:''}${ko.length?`<small class="ko">Bloqué : ${esc(ko.map(nomGout).join(', ').toLowerCase())}</small>`:''}`,'recette',r.id,'dish')+(ko.length?'':IB('ban','degage',r.id,'Je n’en veux pas : '+r.name,'ghost jeter'))+'</div>'}
-function grille(){const f=filtre;if(vierge(f))return vitrine();const c=cfg(),L=resultats(),noms=f.stock?nomsStock():null,ko=f.q&&!f.tout?cherche(f.q).filter(r=>interdit(r,c)):[],sans=f.q?lireRecherche(f.q).sans.filter(t=>!c.ex.includes(t)):[]
+function grille(){const f=filtre;if(vierge(f))return vitrine();const cq=f.q?comprendre(f.q):null,c=cfg(),L=resultats(),noms=f.stock?nomsStock():null,ko=f.q&&!f.tout?cherche(f.q).filter(r=>interdit(r,c)):[],sans=f.q?lireRecherche(cq.reste).sans.filter(t=>!c.ex.includes(t)):[]
 const pq=[...new Set(ko.flatMap(r=>raisons(r)))]
 const cache=ko.length?`<div class="panel row wrap" style="margin-top:14px"><p style="flex:1 0 100%">${ko.length>1?nbR(ko.length)+' cachées':'Une recette cachée'} à cause de votre liste noire : ${esc(pq.slice(0,3).map(nomGout).join(', ').toLowerCase())}${pq.length>3?'…':''}.</p>${B('Voir quand même','voirTout')}${B('Ma liste noire','va','noire','ghost')}</div>`:''
 return `<div class="row between" style="margin-top:14px"><p class="sub grow">${nbR(L.length)}${f.tout&&f.q?', liste noire ignorée':c.ex.length?', sans '+esc(c.ex.slice(0,2).map(nomGout).join(', ').toLowerCase())+(c.ex.length>2?` et ${c.ex.length-2} autre${s1(c.ex.length-2)}`:''):''}</p><select id="tri" aria-label="Trier" data-tri>${[['idee','Idées du moment'],['temps','Plus rapides'],['prix','Moins chères'],['note','Mieux notées'],['nom','De A à Z']].map(([v,l])=>`<option value="${v}" ${f.tri===v?'selected':''}>${l}</option>`).join('')}</select></div>
-${sans.length&&sans.length<4?`<div class="row wrap" style="margin-top:6px">${sans.map(t=>B(ic('ban')+'Bannir partout : '+esc(nomGout(t)),'gout',t+'|-1')).join('')}</div>`:''}${L.length?'':cache}
+${cq?.puces.length||cq?.corrige?`<p class="compris">${cq.corrige?`Cherché : <b>${esc(cq.corrige)}</b> `:''}${cq.puces.map(p=>`<span>${esc(p)}</span>`).join('')}</p>`:''}${sans.length&&sans.length<4?`<div class="row wrap" style="margin-top:6px">${sans.map(t=>B(ic('ban')+'Bannir partout : '+esc(nomGout(t)),'gout',t+'|-1')).join('')}</div>`:''}${L.length?'':cache}
 <div class="cards">${L.slice(0,f.n).map(r=>carte(r,noms)).join('')}</div>${L.length>f.n?`<div style="margin-top:16px">${B('Voir plus de recettes','plusR','','wide')}</div>`:''}${L.length?cache:''}${!L.length&&!ko.length?`<div class="panel" style="margin-top:14px"><p>${f.stock&&!stock().length?'Votre stock est vide. Ajoutez ce que vous avez dans l’onglet Stock.':'Aucune recette ne correspond à ces filtres.'}</p>${B('Enlever les filtres','raz','','wide','style="margin-top:12px"')}</div>`:''}`}
 A.voirTout=()=>{filtre.tout=true;majG()}
-const majG=()=>{$('grille').innerHTML=grille()}
+const majG=()=>{$('grille').innerHTML=enVitrine(grille)}
 A._q=v=>{filtre.q=v;filtre.n=30;filtre.tout=false;majG()}
 A.filtre=x=>{const[k,v]=x.split(':');filtre[k]=filtre[k]==v?'':(isNaN(v)?v:+v);filtre.n=30;const s=document.querySelector('.chips').scrollLeft;rendre();const z=document.querySelector('.chips');if(z)z.scrollLeft=s}
 A.plusR=()=>{filtre.n+=30;majG()}
@@ -253,7 +257,7 @@ A.rechIng=n=>{ferme();A.raz();filtre.q=n.replace(/ \(.*/,'');va('recettes')}
 /* ---------- Réglages ---------- */
 A.reglages=()=>feuille(()=>{const c=cfg(),ex=exclus(c),ai=Object.keys(c.taste).filter(k=>c.taste[k]===1),ca=[...R.keys()].filter(id=>info(id).hidden)
 return ['Réglages',`<div class="seg">${B('Sombre','mode','sombre','',`aria-pressed="${ui.mode!=='clair'}"`)}${B('Clair','mode','clair','',`aria-pressed="${ui.mode==='clair'}"`)}</div>
-<section class="panel stack"><h2>Nos repas</h2><div class="row between"><b>Personnes à table</b>${pas(c.people,'cfgN','people|1|1|20','Personnes')}</div>
+<section class="panel stack"><h2>Nos repas</h2><div class="row between"><b>${gens().length?'La tablée : '+esc(liste2(gens().map(p=>p.n))):'Personnes à table'}</b>${gens().length?B('Gérer','tablee'):pas(c.people,'cfgN','people|1|1|20','Personnes')+''}</div>${gens().length?'':B('Donner un profil à chacun','tablee','','wide')}
 <div class="slots"><small>Repas prévus</small><small style="text-align:center">Midi</small><small style="text-align:center">Soir</small>${JOURS.map((j,i)=>`<b>${j}</b>`+[0,1].map(s=>B(c.slots.includes(i*2+s)?ic('ok'):'–','slot',i*2+s,c.slots.includes(i*2+s)?'on':'',`aria-pressed="${c.slots.includes(i*2+s)}" aria-label="${j} ${s?'soir':'midi'}"`)).join('')).join('')}</div>
 <div class="two"><label class="f">Midi<input id="cL" type="time" data-cfg="lunch" value="${c.lunch}"></label><label class="f">Soir<input id="cD" type="time" data-cfg="dinner" value="${c.dinner}"></label>
 <label class="f">Max en semaine<select id="cT" data-cfg="time">${[15,20,25,30,35,40,45,60].map(t=>`<option value="${t}" ${c.time===t?'selected':''}>${t} min</option>`).join('')}</select></label><label class="f">Max le week-end<select id="cW" data-cfg="timeWe">${[20,30,35,45,60,90,180].map(t=>`<option value="${t}" ${c.timeWe===t?'selected':''}>${t} min</option>`).join('')}</select></label></div></section>
@@ -262,7 +266,7 @@ return ['Réglages',`<div class="seg">${B('Sombre','mode','sombre','',`aria-pres
 <label class="f">Budget par semaine en euros<input id="cB" type="number" inputmode="decimal" min="0" data-cfg="budget" value="${c.budget||''}" placeholder="Pas de limite"></label>${B('Modifier les prix des ingrédients','prixS','','wide')}</section>
 <section class="panel stack"><h2>Ce qu’on ne veut pas</h2><p>${ex.length?'Jamais : '+esc(ex.map(nomGout).join(', '))+'.':'La liste noire est vide.'}${ca.length?` ${ca.length} plat${s1(ca.length)} écarté${s1(ca.length)}.`:''}${ai.length?' On adore : '+esc(ai.join(', '))+'.':''}</p>${B(ic('ban')+'Ouvrir la liste noire','bloques','','wide')}${B('Basiques toujours au placard','basiques','','wide')}</section>
 <section class="panel stack"><h2>Téléphone et ordinateur</h2><p>${Sync.etat()}</p>${B('Passer mes données sur un autre appareil','transfert','','wide')}</section>
-${B('Aide-mémoire de cuisine','memo','','wide')}`]})
+${installee()?'':B('Installer l’appli sur cet appareil','installer','','wide')}<div style="height:10px"></div>${B('Aide-mémoire de cuisine','memo','','wide')}`]})
 A.mode=m=>{ui.mode=m;document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').content=m==='clair'?'#c6d5f0':'#141d38';saveUI();majFeuille()}
 A.cfgN=x=>{const[k,,mi,mx,n]=x.split('|');act(()=>setCfg({[k]:Math.max(+mi,Math.min(+mx,cfg()[k]+ +n))}))}
 A.slot=i=>act(()=>{const s=cfg().slots;setCfg({slots:s.includes(+i)?s.filter(x=>x!==+i):[...s,+i].sort((a,b)=>a-b)})})
@@ -327,11 +331,14 @@ A.cuisineLibre=id=>{const k=nid(id);if(ui.cook?.rid!==k)ui.cook={rid:k,p:pLibre|
 A.reprend=()=>ouvreCuisine()
 function ouvreCuisine(){ferme();ui.cook.ouvert=true;saveUI();garde1();document.body.classList.add('cooking');$('cook').hidden=false;deverrouilleSon();garderEcran();cuisine()}
 A.quitteCuisine=()=>{ui.cook.ouvert=false;saveUI();arretVoix();veille?.release();document.body.classList.remove('cooking');$('cook').hidden=true;rendre()}
-function texteEtape(){const c=ui.cook,r=V(c.rid);return c.step===0?'Préparez les ingrédients. '+r.items.map(i=>{const q=i.q*c.p/4;return (i.u==='pièce'?nb(q):qte(q,i.u))+' '+nomIng(i,q)}).join(', '):parle(r.steps[c.step-1],r)}
-function cuisine(){const c=ui.cook,r=V(c.rid);if(!r)return A.quitteCuisine()
+const enCuisine=fn=>{const k=ui.cook?.slot;if(!k)return fn();const{d,s}=sl(k);return pour({d,s,m:repas(d,s)},fn)}
+const texteEtape=()=>enCuisine(texteEtape_)
+function texteEtape_(){const c=ui.cook,r=V(c.rid);return c.step===0?'Préparez les ingrédients. '+r.items.map(i=>{const q=i.q*c.p/4;return (i.u==='pièce'?nb(q):qte(q,i.u))+' '+nomIng(i,q)}).join(', '):parle(r.steps[c.step-1],r)}
+const cuisine=()=>enCuisine(cuisine_)
+function cuisine_(){const c=ui.cook,r=V(c.rid);if(!r)return A.quitteCuisine()
 const n=r.steps.length,fin=c.step>n
 let h
-if(c.step===0)h=`<h2>On sort tout</h2><p class="sub" style="font-size:17px">Pour ${c.p} personnes. Touchez ce qui est prêt.</p>${r.items.map((i,j)=>{const q=i.q*c.p/4,cu=cuil(q,i);return `<button class="say ${c.vu['i'+j]?'y':''}" data-a="vu" data-x="i${j}"><b>${i.u==='pièce'?nb(q):qte(q,i.u)}</b> ${esc(nomIng(i,q))}${cu?` <small>(${cu})</small>`:''}</button>`}).join('')}${r.four?'<p class="warn" style="margin-top:16px">Le four va servir : regardez la température dans les étapes et préchauffez-le.</p>':''}`
+if(c.step===0)h=`<h2>On sort tout</h2><p class="sub" style="font-size:17px">Pour ${nb(c.p)} portion${c.p>=2?'s':''}. Touchez ce qui est prêt.</p>${r.items.map((i,j)=>{const q=i.q*c.p/4,cu=cuil(q,i);return `<button class="say ${c.vu['i'+j]?'y':''}" data-a="vu" data-x="i${j}"><b>${i.u==='pièce'?nb(q):qte(q,i.u)}</b> ${esc(nomIng(i,q))}${cu?` <small>(${cu})</small>`:''}</button>`}).join('')}${r.four?'<p class="warn" style="margin-top:16px">Le four va servir : regardez la température dans les étapes et préchauffez-le.</p>':''}`
 else if(!fin){const t=r.steps[c.step-1],{L:u,muets}=usages(t,r)
 h=`<h2>Étape ${c.step} sur ${n}</h2>${phrases(t).map((p,j)=>`<div role="button" tabindex="0" class="say ${c.vu[c.step+'.'+j]?'y':''}" data-a="vu" data-x="${c.step}.${j}">${morceaux(p).map(m=>typeof m==='string'?reperer(m,r).map(([a,x])=>remplHtml(a,x)).join(''):`<button class="tm" data-a="minuteur" data-x="${m.sec}|${esc(p.replace(/[|]/g,'').slice(0,40))}" aria-label="Lancer un minuteur de ${esc(m.txt)}">${ic('temps')}${esc(m.txt)}</button>`).join('')}</div>`).join('')}
 ${muets.length?`<p class="ad" style="font-size:18px">${muets.map(x=>x.vers?esc(nomNu({n:x.vers.n}))+' remplace '+esc(nomBas(x.de.n)):'Sans '+esc(nomBas(x.de.n))).join('. ')}.</p>`:''}${u.length?`<div class="use">${u.map(i=>{const q=i.q*c.p/4;return `<span><b>${i.u==='pièce'?nb(q):qte(q,i.u)}</b> ${esc(nomIng(i,q))}</span>`}).join('')}</div>${u.some(i=>r.steps.filter(s=>usages(s,r).L.includes(i)).length>1)?'<p class="sub" style="margin-top:8px">Quantités totales : certaines se partagent entre plusieurs étapes.</p>':''}`:''}`}

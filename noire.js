@@ -250,10 +250,10 @@ const groupe=!L.length||L.every(t=>GROUPES[t]),coeur=L.length>0&&auCoeur(r,i),o=
 let v=veut?o.L.find(x=>x.n===veut):null
 if(!v&&!(veut===''&&o.sans))v=o.L[0]||null
 if(!v&&!o.sans){coupable=i;continue}
-if(!v){rempl.push({de:i,vers:null,note:''});continue}
+if(!v){rempl.push({de:i,vers:null,note:'',t:L});continue}
 const n={q:chiffre(v,i.q),u:v.u,n:v.n,key:cle(v.n,v.u)},deja=items.find(x=>x.key===n.key)
 if(deja){items[items.indexOf(deja)]={...deja,q:deja.q+n.q}}else items.push(n)
-rempl.push({de:i,vers:n,note:v.note})}
+rempl.push({de:i,vers:n,note:v.note,t:L})}
 if(r.perso)for(const t of ex)if(t.startsWith('mot:')&&contient(r,t)&&!causes.has(t)){causes.add(t);coupable=coupable||{n:nomGout(t)}}
 if(!coupable&&rempl.filter(x=>x.vers).length>MAXI)coupable=rempl[0].de
 const C=[...causes]
@@ -262,13 +262,13 @@ if(!rempl.length)return {etat:'ok',r,causes:C,rempl}
 return {etat:'adapte',r:{...r,...profil({...r,items}),items,rempl,_masse:0},causes:C,rempl}}
 
 /* ---------- Versions des recettes selon la liste noire en cours ---------- */
-let _ver=new Map(),_vrev=-1,_vsig=''
+let _ver=new Map(),_vrev='',_vers=new Map()
 const niveaux=(taste=cfg().taste)=>new Map(Object.keys(taste).filter(k=>taste[k]<0).map(k=>[k,taste[k]===-2?'strict':'adapter']))
 const VIDE_={}
 let _niv=null,_choix=null,_sub=null
-function preparer(){if(_vrev===rev)return;_vrev=rev
-const n=niveaux(),s=Object.fromEntries(all('sub:')),c=Object.fromEntries(all('rs:')),sig=JSON.stringify([[...n],s,c,R.size,all('my:').length])
-if(sig!==_vsig){_vsig=sig;_ver=new Map();_nb.clear()}
+function preparer(){const etat=rev+'|'+_abs;if(_vrev===etat)return;_vrev=etat
+const n=niveaux(),s=Object.fromEntries(all('sub:')),c=Object.fromEntries(all('rs:')),sig=JSON.stringify([[...n],s,c,R.size,all('my:').map(x=>x[0])])
+_ver=_vers.get(sig);if(!_ver){if(_vers.size>24)_vers.clear();_ver=new Map();_vers.set(sig,_ver)}
 _niv=n;_sub=s;_choix=c}
 function ver(id){preparer();let v=_ver.get(id);if(!v){const r=R.get(id);if(!r)return {etat:'ok',r:undefined,causes:[],rempl:[]};v=juger(r,_niv,_choix[id]||VIDE_,_sub);_ver.set(id,v)}return v}
 const V=id=>ver(id).r

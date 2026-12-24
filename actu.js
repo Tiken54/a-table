@@ -10,7 +10,7 @@ async charge(force){if(this.occupe||!navigator.onLine||!force&&Date.now()-this.t
 try{const q=new URLSearchParams({limit:'60',order_by:'date_publication desc',where:'categorie_produit="alimentation"',select:CHAMPS}),r=await fetch(RAPPEL+'?'+q);if(!r.ok)throw 0
 const vus=new Set();this.L=(await r.json()).results.map(ligneRappel).filter(x=>x&&!/animaux/.test(x.cat)&&!vus.has(x.id)&&vus.add(x.id)).slice(0,40);this.t=Date.now();this.err=false
 try{localStorage.setItem('atable.actu',JSON.stringify({L:this.L,t:this.t}))}catch{}}catch{this.err=true}
-this.occupe=false;if((ui.tab==='jour'||ui.tab==='fil')&&!pile.length&&!ui.cook?.ouvert&&!glisse)rafraichir()}}
+this.occupe=false;if((ui.tab==='jour'||ui.tab==='fil')&&!pile.length&&!ui.cook?.ouvert&&!glisse&&!invite)rafraichir()}}
 const phrase=s=>{s=String(s||'').replace(/\s+/g,' ').trim().toLowerCase();return s?s[0].toUpperCase()+s.slice(1):''}
 const lienSur=u=>/^https:\/\/rappel\.conso\.gouv\.fr\//.test(u||'')?u:'https://rappel.conso.gouv.fr/'
 const ligneRappel=x=>x&&x.libelle?{id:x.numero_fiche,n:phrase(x.libelle).slice(0,90),m:phrase(x.marque_produit).slice(0,40),cat:norm(x.sous_categorie_produit||''),pq:phrase(x.motif_rappel).slice(0,160),ou:phrase(x.distributeurs).slice(0,60),d:String(x.date_publication||'').slice(0,10),l:lienSur(x.lien_vers_la_fiche_rappel),f:phrase(String(x.conduites_a_tenir_par_le_consommateur||'').split('|').join(', ')).slice(0,140)}:null

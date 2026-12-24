@@ -118,7 +118,7 @@ n=NOMS.get(k)||NOMS.get(sing)||[...NOMS].find(([a])=>a.replace(/s\b/g,'')===sing
 n=n.replace(/[~<>"]/g,'').slice(0,80)
 return {n,u:f[0],q:Math.round(q*f[1]*100)/100}}
 function recettePerso(id,d){return enrichir({id,perso:true,name:String(d.name).slice(0,120),time:+d.time||30,ref:null,steps:(d.steps||[]).map(String),items:(d.items||[]).map(i=>({q:+i.q||1,u:['g','ml','pièce'].includes(i.u)?i.u:'pièce',n:String(i.n),key:cle(String(i.n),i.u)}))})}
-function chargePerso(){for(const id of [...R.keys()])if(typeof id==='string')R.delete(id);for(const[id,d]of all('my:'))recettePerso(id,d);_nb.clear()}
+function chargePerso(){for(const id of [...R.keys()])if(typeof id==='string'&&!id.startsWith('lien'))R.delete(id);for(const[id,d]of all('my:'))recettePerso(id,d);_nb.clear()}
 
 /* ---------- Dates ---------- */
 const pad=n=>String(n).padStart(2,'0')
@@ -135,11 +135,34 @@ const fdate=(s,o={day:'numeric',month:'short'})=>jour(s).toLocaleDateString('fr-
 const CFG0={people:4,time:35,timeWe:60,slots:[1,3,5,7,9,10,11,12,13],taste:{},budget:0,veg:2,fish:2,lunch:'12:30',dinner:'19:30',basiques:BASIQUES,season:true}
 const cfgBrut=()=>({...CFG0,...get('cfg',{})})
 // Les goûts vivent chacun dans leur case « g:aliment » : deux téléphones peuvent en ajouter sans s'écraser.
-let _cfg=null,_rev=-1
-function cfg(){if(_rev!==rev){const c=cfgBrut();c.taste={...c.taste};for(const[k,v]of all('g:'))v?c.taste[k]=v:delete c.taste[k]
-c.ex=Object.keys(c.taste).filter(k=>c.taste[k]<0);_cfg=c;_rev=rev}return _cfg}
+// « _abs » = qui n'est pas à table dans le contexte en cours ; chaque repas a le sien.
+let _abs='',_rev=-1,_cfgs=new Map(),_gens=null
+const PARTS={petit:.5,moyen:.75,normal:1,gros:1.4}
+function gens(){if(_rev!==rev){_rev=rev;_cfgs=new Map();_gens=all('p:').map(([id,p])=>({id,...p,part:PARTS[p.f]||1})).sort((a,b)=>a.o-b.o)}return _gens}
+// Liste d'une personne, ou de toute la maison si « qui » est vide.
+function goutsDe(qui=''){const t=qui?{}:{...cfgBrut().taste};for(const[k,v]of all(qui?'pg:'+qui+':':'g:'))v?t[k]=v:delete t[k];return t}
+function cfg(){gens();let c=_cfgs.get(_abs);if(c)return c
+c=cfgBrut();c.taste=goutsDe();const abs=_abs.split(','),P=_gens.filter(p=>!abs.includes(p.id))
+for(const p of P)for(const[k,v]of Object.entries(goutsDe(p.id))){const w=c.taste[k]||0;c.taste[k]=v<0||w<0?Math.min(v,w):v||w}
+if(_gens.length)c.people=Math.round(P.reduce((s,p)=>s+p.part,0)*100)/100
+c.la=P;c.ex=Object.keys(c.taste).filter(k=>c.taste[k]<0);_cfgs.set(_abs,c);return c}
+function avecTable(abs,fn){const o=_abs;_abs=abs;try{return fn()}finally{_abs=o}}
+const cleAbs=L=>[...L].filter(id=>gens().some(p=>p.id===id)).sort().join(',')
+// Absents d'un créneau : ce qui a été dit pour ce repas, sinon les habitudes de chacun.
+const absents=(d,s,m)=>!gens().length?'':cleAbs(m?.sans||_gens.filter(p=>(p.abs||[]).includes((jour(d).getDay()+6)%7*2+ +s)).map(p=>p.id))
+const pour=(x,fn)=>avecTable(absents(x.d,x.s,x.m),fn)
+const VM=x=>pour(x,()=>V(x.m.id))
+const partsDe=(d,s,m)=>avecTable(absents(d,s,m),()=>Math.max(.5,(gens().length?cfg().people+(m?.inv||0):m?.p||cfg().people)*(gens().length&&m?.dbl?2:1)))
+// Nombre de personnes à annoncer pour un repas.
+const tetes=(d,s,m)=>gens().length?avecTable(absents(d,s,m),()=>cfg().la.length+(m.inv||0)):Math.round(m.p)
+const garderTable=m=>m?Object.fromEntries(['sans','inv','dbl'].filter(k=>m[k]!=null).map(k=>[k,m[k]])):{}
+// Remet les portions d'aplomb quand la tablée change.
+function recompter(){for(const[k,m]of all('m:')){const d=k.slice(0,10),s=+k.slice(11);if(d<today()||m.done||!estPlat(m))continue;const p=partsDe(d,s,m);if(p!==m.p)put('m:'+k,{...m,p})}}
+// Pour qui un aliment est-il banni ? Vide si c'est toute la maison.
+const pourQui=t=>goutsDe()[t]<0?[]:gens().filter(p=>goutsDe(p.id)[t]<0).map(p=>p.n)
+const nbBannis=()=>new Set([Object.entries(goutsDe()),...gens().map(p=>Object.entries(goutsDe(p.id)))].flat().filter(x=>x[1]<0).map(x=>x[0])).size
 const setCfg=o=>put('cfg',{...cfgBrut(),...o})
-const setGout=(n,v)=>put('g:'+n,v)
+const setGout=(n,v,qui='')=>put((qui?'pg:'+qui+':':'g:')+n,v)
 const exclus=c=>c.ex
 
 /* ---------- Aliments bloqués ---------- */
@@ -175,7 +198,7 @@ const mk=(date,soir)=>'m:'+date+':'+(soir?1:0)
 const repas=(date,soir)=>get(mk(date,soir))
 const estPlat=m=>!!m&&R.has(m.id)
 const titre=m=>estPlat(m)?V(m.id).name:m?.id==='rest'?'Restes'+(m.of!=null&&R.has(m.of)?' de '+V(m.of).name.replace(/^./,c=>c.toLowerCase()):''):m?.id==='free'?(m.note||'Pas de repas à prévoir'):'À compléter'
-function semaine(lun){const c=cfg(),out=[];for(let j=0;j<7;j++)for(const s of [0,1]){const d=plus(lun,j),m=repas(d,s);if(m||c.slots.includes(j*2+s))out.push({d,s,j,m})}return out}
+function semaine(lun){const c=cfg(),out=[];for(let j=0;j<7;j++)for(const s of [0,1]){const d=plus(lun,j),m=repas(d,s);if(m||c.slots.includes(j*2+s)&&!(gens().length&&absents(d,s).split(',').length===gens().length&&absents(d,s)))out.push({d,s,j,m})}return out}
 function repasEntre(a,b){const out=[];for(let d=a;d<=b;d=plus(d,1))for(const s of[0,1]){const m=repas(d,s);if(m)out.push({d,s,m})}return out}
 
 /* ---------- Prix ---------- */
@@ -223,14 +246,14 @@ const S=semaine(lun).filter(x=>x.d>=t)
 const libre=x=>c.slots.includes(x.j*2+x.s)&&!(x.m&&(x.m.lock||x.m.done||!estPlat(x.m)||seulementVides))
 const aFaire=S.filter(libre)
 if(!seulementVides)for(const x of aFaire)if(x.m)put(mk(x.d,x.s),null)
-const tous=semaine(lun).filter(x=>estPlat(repas(x.d,x.s))).map(x=>({...x,r:V(repas(x.d,x.s).id)}))
+const tous=semaine(lun).filter(x=>estPlat(repas(x.d,x.s))).map(x=>({...x,r:VM({...x,m:repas(x.d,x.s)})}))
 let veg=c.veg-tous.filter(x=>x.r.cat==='vege').length,fish=c.fish-tous.filter(x=>x.r.cat==='poisson').length
 let depense=tous.reduce((s,x)=>s+prix(x.r,repas(x.d,x.s).p),0),reste=aFaire.length
-const base=autorisees(c,Math.max(c.time,c.timeWe)),frais=new Set()
+const bases=new Map(),frais=new Set()
 for(const x of tous)for(const i of x.r.items)if(/légumes|Frais/.test(ING.get(i.key)?.rayon))frais.add(i.key)
 const nbCat={};for(const x of tous)nbCat[x.r.cat]=(nbCat[x.r.cat]||0)+1
 const ancien=new Set(aFaire.map(x=>x.m?.id))
-for(const x of aFaire){const cx=contexte(x.d);cx.frais=frais;cx.nbCat=nbCat;cx.eco=eco
+for(const x of aFaire)pour(x,()=>{const c=cfg();if(!bases.has(_abs))bases.set(_abs,autorisees(c,Math.max(c.time,c.timeWe)));const base=bases.get(_abs),cx=contexte(x.d);cx.frais=frais;cx.nbCat=nbCat;cx.eco=eco
 cx.voisins=[[x.s?x.d:plus(x.d,-1),x.s?0:1],[x.s?plus(x.d,1):x.d,x.s?0:1]].map(([d,s])=>repas(d,s)).filter(estPlat).map(m=>V(m.id).cat)
 if(c.budget)cx.parRepas=Math.max(0,c.budget-depense)/Math.max(1,reste)
 let pool=base.filter(r=>r.time<=tempsMax(c,x.j)&&!cx.vus.has(r.id)&&!ancien.has(r.id))
@@ -240,12 +263,13 @@ const besoin=Math.max(0,veg)+Math.max(0,fish)
 if(besoin&&(besoin>=reste||Math.random()<besoin/reste))oblige(fish>0&&(veg<=0||x.j<3)?'poisson':'vege')
 let best=null,bs=-1e9;for(const r of pool){const s=note(r,cx,c);if(s>bs){bs=s;best=r}}
 reste--
-if(!best){res.push(x);continue}
-put(mk(x.d,x.s),{id:best.id,p:c.people});depense+=prix(best,c.people);nbCat[best.cat]=(nbCat[best.cat]||0)+1
+if(!best){res.push(x);return}
+put(mk(x.d,x.s),{id:best.id,p:c.people,...garderTable(x.m)});depense+=prix(best,c.people);nbCat[best.cat]=(nbCat[best.cat]||0)+1
 if(best.cat==='vege')veg--;if(best.cat==='poisson')fish--
-for(const i of best.items)if(/légumes|Frais/.test(ING.get(i.key)?.rayon))frais.add(i.key)}
+for(const i of best.items)if(/légumes|Frais/.test(ING.get(i.key)?.rayon))frais.add(i.key)})
 return res} // créneaux impossibles à remplir
-function suggestions(date,soir,n=12,sauf=[]){const c=cfg(),x=contexte(date),j=(jour(date).getDay()+6)%7
+const suggestions=(date,soir,n=12,sauf=[])=>pour({d:date,s:+soir,m:repas(date,soir)},()=>suggerer(date,soir,n,sauf))
+function suggerer(date,soir,n,sauf){const c=cfg(),x=contexte(date),j=(jour(date).getDay()+6)%7
 x.voisins=[[soir?date:plus(date,-1),soir?0:1],[soir?plus(date,1):date,soir?0:1]].map(([d,s])=>repas(d,s)).filter(estPlat).map(m=>V(m.id).cat)
 const out=[],fam=new Set();for(const[r]of autorisees(c,tempsMax(c,j)).filter(r=>!sauf.includes(r.id)).map(r=>[r,note(r,x,c)]).sort((a,b)=>b[1]-a[1])){if(fam.has(famille(r)))continue;fam.add(famille(r));out.push(r);if(out.length>=n)break}
 return out}
@@ -254,22 +278,22 @@ function choisir(date,soir,sauf=[]){const m=repas(date,soir),cat=estPlat(m)?V(m.
 let L=suggestions(date,soir,80,[...sauf,...(m?[m.id]:[])]);const neufs=L.filter(r=>!vus.has(r.id));if(neufs.length)L=neufs
 return (/vege|poisson/.test(cat)&&L.slice(0,40).find(r=>r.cat===cat))||L[0]||null}
 // Repas à venir, pas encore cuisinés, qui répondent au test.
-const aVenir=test=>all('m:').map(([k,m])=>({d:k.slice(0,10),s:+k.slice(11),m})).filter(x=>x.d>=today()&&estPlat(x.m)&&!x.m.done&&test(V(x.m.id),x.m)).sort((a,b)=>a.d+a.s<b.d+b.s?-1:1)
-const conflits=()=>cfg().ex.length?aVenir((r,m)=>!m.ok&&interdit(r)):[]
+const aVenir=test=>all('m:').map(([k,m])=>({d:k.slice(0,10),s:+k.slice(11),m})).filter(x=>x.d>=today()&&estPlat(x.m)&&!x.m.done&&pour(x,()=>test(V(x.m.id),x.m))).sort((a,b)=>a.d+a.s<b.d+b.s?-1:1)
+const conflits=()=>nbBannis()?aVenir((r,m)=>!m.ok&&interdit(r)):[]
 // Remplace des repas prévus ; les restes liés suivent le nouveau plat. Renvoie [remplacés, laissés vides].
 function remplacer(L){let n=0,v=0
-for(const{d,s,m}of L){const r=choisir(d,s);put(mk(d,s),r?{id:r.id,p:m.p}:null);r?n++:v++
+for(const{d,s,m}of L){const r=choisir(d,s);put(mk(d,s),r?{id:r.id,p:m.p,...garderTable(m)}:null);r?n++:v++
 for(const x of repasEntre(d,plus(d,3)))if(x.m.id==='rest'&&x.m.of===m.id&&(x.d>d||x.s>s))put(mk(x.d,x.s),r?{...x.m,of:r.id}:null)
 if(ui.cook?.slot===d+'|'+s&&!ui.cook.ouvert)ui.cook=null}
 return [n,v]}
 function bilan(lun){const L=semaine(lun),P=L.filter(x=>estPlat(x.m)),b={nb:P.length,vides:L.filter(x=>!x.m&&x.d>=today()).length,total:0,parts:0,cats:{}}
-for(const x of P){const r=V(x.m.id);b.total+=prix(r,x.m.p);b.parts+=x.m.p;b.cats[r.cat]=(b.cats[r.cat]||0)+1}
+for(const x of P){const r=VM(x);b.total+=prix(r,x.m.p);b.parts+=x.m.p;b.cats[r.cat]=(b.cats[r.cat]||0)+1}
 return b}
 
 /* ---------- Courses ---------- */
 function finPeriode(){const t=today();return ui.range==='sem'?plus(lundi(t),6):plus(t,ui.range==='14'?13:ui.range==='28'?27:6)}
-function besoins(a,b){const m=new Map();for(const{d,m:p}of repasEntre(a,b)){if(!estPlat(p)||p.done)continue
-for(const i of V(p.id).items){if(!m.has(i.key))m.set(i.key,{...ING.get(i.key),need:0,pour:[],premier:d});const e=m.get(i.key);e.need+=i.q*p.p/4;if(!e.pour.includes(p.id))e.pour.push(p.id)}}
+function besoins(a,b){const m=new Map();for(const{d,s,m:p}of repasEntre(a,b)){if(!estPlat(p)||p.done)continue
+for(const i of VM({d,s,m:p}).items){if(!m.has(i.key))m.set(i.key,{...ING.get(i.key),need:0,pour:[],premier:d});const e=m.get(i.key);e.need+=i.q*p.p/4;if(!e.pour.includes(p.id))e.pour.push(p.id)}}
 return m}
 function courses(){const c=cfg(),st=stockPar(),L=[]
 for(const e of besoins(today(),finPeriode()).values()){const have=st.get(e.key)||0,left=Math.max(0,e.need-have),q=e.u==='pièce'?Math.ceil(left-.05):Math.ceil(left),pk=e.u!=='pièce'&&PAQUETS[e.n],k='chk:'+slug(e.key)
